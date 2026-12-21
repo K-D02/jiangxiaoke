@@ -1074,10 +1074,16 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 | `serverJargonBecomesActionable` | 「手机号必填」翻成可操作提示，码不对时点明「只能用最新那条短信」，其它错误原样透出 |
 | `wrappedCourseNameIsJoinedBack` / `phoneChromeAroundTheTableIsIgnored` / `misreadChromeWordsAreStillDropped` | 被折行的课名拼回；状态栏时间、App 标题、标签栏（含 OCR 认成「裸表」「漂表」的）都不当课程 |
 
-门户解析的样本是 2026-12-08 用真实学号会话抓下来的原样响应，存在 `app/src/test/resources/portal/`，改解析器时以它为准。
+门户解析的样本是从门户抓取后做过脱敏的响应样本，存在 `app/src/test/resources/portal/`，改解析器时以它为准。
 
 ---
 
 ## 九、免责声明
 
 本应用为在校学生自制的第三方客户端，**与江西科技学院官方无关**，不代表学校立场。登录使用学校统一身份认证，账号密码仅在本机用于换取登录凭据，不会上传到任何第三方服务器；应用没有自建后端。请勿将账号借予他人，因使用本应用产生的一切后果由使用者自行承担。
+
+---
+
+## 十、开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
