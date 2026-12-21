@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title> 我的课表 </title>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,minimum-scale=1,user-scalable=0,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://cdn.educationgroup.cn/jqweui/lib/weui.min.css">
+<link rel="stylesheet" href="https://cdn.educationgroup.cn/jqweui/css/jquery-weui.css">
+<link rel="stylesheet" href="https://cdn.educationgroup.cn/jqweui/demos/css/demos.css">
+<link rel="stylesheet" href="https://cdn.educationgroup.cn/timebar/common.css">
+<link rel="stylesheet" href="https://cdn.educationgroup.cn/layer/skin/default/layer.css">
+<script src="https://cdn.educationgroup.cn/jqweui/lib/jquery-2.1.4.js"></script>
+<script src="https://cdn.educationgroup.cn/jqweui/js/jquery-weui.js"></script>
+<script type="text/javascript" src="https://cdn.educationgroup.cn/layer/layer.js"></script>
+<script src="https://cdn.educationgroup.cn/js/jquery.validate.js"></script>
+<script src="https://cdn.educationgroup.cn/timebar/calendar.js"></script>
+<script src="https://cdn.educationgroup.cn/timebar/timebar.js"></script>
+<script src="https://cdn.educationgroup.cn/js/Calendar3.js"></script>
+<script src="https://cdn.educationgroup.cn/js/vue.js"></script>
+<script language="javascript" src="https://cdn.educationgroup.cn/js/fly.min.js"></script>
+</head>
+<script type="text/javascript">
+//fly.js处理
+  fly.config.parseJson = true
+  fly.config.headers = {
+      'content-type': 'application/x-www-form-urlencoded',
+  }
+  var tipIndex
+  fly.interceptors.request.use((request) => {
+      let params = request.body
+      // 此处可以参数加密
+      request.timeout = 30000
+      tipIndex = layer.msg(params.tips||'请求加载中', {icon: 16, time: -1})
+      if(params['tips']){
+    	delete params['tips']
+      	request.body = params
+      }
+      return request
+  })
+
+
+  fly.interceptors.response.use(
+      (response) => {
+          layer.close(tipIndex)
+          return response//请求成功之后将返回值返回
+      },
+      (err) => {
+      	layer.close(tipIndex)
+          console.log(err)
+      }
+  )
+//end
+  
+	
+  </script>
+<body ontouchstart>
+<script src="https://cdn.educationgroup.cn/js/Timetables2.min.js"></script>
+<script src="https://cdn.educationgroup.cn/js/fly.min.js"></script>
+<title>我的课表</title>
+<style>
+    #coursesTable {
+        padding: 15px 10px;
+    }
+
+    .Courses-head {
+        background-color: #edffff;
+    }
+
+    .Courses-head > div {
+        text-align: center;
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .left-hand-TextDom, .Courses-head {
+        background-color: #f2f6f7;
+    }
+
+    .Courses-leftHand {
+        background-color: #f2f6f7;
+        font-size: 12px;
+    }
+
+    .Courses-leftHand .left-hand-index {
+        color: #9c9c9c;
+        margin-bottom: 4px !important;
+    }
+
+    .Courses-leftHand .left-hand-name {
+        color: #666;
+    }
+
+    .Courses-leftHand p {
+        text-align: center;
+        font-weight: 900;
+    }
+
+    .Courses-head > div {
+        border-left: none !important;
+    }
+
+    .Courses-leftHand > div {
+        padding-top: 5px;
+        border-bottom: 1px dashed rgb(219, 219, 219);
+    }
+
+    .Courses-leftHand > div:last-child {
+        border-bottom: none !important;
+    }
+
+    .left-hand-TextDom, .Courses-head {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .Courses-content > ul {
+        border-bottom: 1px dashed rgb(219, 219, 219);
+        box-sizing: border-box;
+    }
+
+    .Courses-content > ul:last-child {
+        border-bottom: none !important;
+    }
+
+    .highlight-week {
+        color: #02a9f5 !important;
+    }
+
+    .Courses-content li {
+        text-align: center;
+        color: #666666;
+        font-size: 14px;
+        line-height: 50px;
+    }
+
+    .Courses-content li span {
+        font-size: 9px;
+        padding: 6px 2px;
+        box-sizing: border-box;
+        line-height: 18px;
+        border-radius: 4px;
+        white-space: normal;
+        word-break: break-all;
+        cursor: pointer;
+    }
+
+    .grid-active {
+        /*z-index: 9999;*/
+    }
+
+    .grid-active span {
+        box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+</style>
+<div style="display: block;text-align: center;">
+    <a id="prev" href="javascript:prevSchedule();" class="weui-btn weui-btn_mini weui-btn_default">上一周</a>
+    <a id="now" href="javascript:nowSchedule();" class="weui-btn weui-btn_mini weui-btn_primary">本周</a>
+    <a id="next" href="javascript:nextSchedule();" class="weui-btn weui-btn_mini weui-btn_warn">下一周</a>
+</div>
+<div id="coursesTable"></div>
+<div style="margin-bottom: -20px;font-size: 14px;color: grey;margin-left: 20px;">
+    <p>备注：本课表仅供学生进行教学参考！</p>
+</div>
+<script>
+    fly.config.parseJson = false
+    fly.config.headers = {
+        'content-type': 'application/x-www-form-urlencoded',
+    }
+
+    function castWeek(num) {
+        if (typeof (num) != "undefined") {
+            switch (parseInt(num)) {
+                case 1:
+                    return "一"
+                    break;
+                case 2:
+                    return "二"
+                    break;
+                case 3:
+                    return "三"
+                    break;
+                case 4:
+                    return "四"
+                    break;
+                case 5:
+                    return "五"
+                    break;
+                case 6:
+                    return "六"
+                    break;
+                case 7:
+                    return "日"
+                    break;
+                default:
+                    return "解析错误"
+            }
+        } else {
+            return "转换错误"
+        }
+    }
+
+    function indexOf(arr, item) {
+        return arr.indexOf(item)
+    }
+
+    function formatTimePicker(date) {
+        const year = date.getFullYear()
+        const month = date.getMonth() + 1
+        const day = date.getDate()
+        const hour = date.getHours()
+        const minute = date.getMinutes()
+        const second = date.getSeconds()
+        return [month, day].join('/')
+    }
+
+    function formatTime(date) {
+        const year = date.getFullYear()
+        const month = date.getMonth() + 1
+        const day = date.getDate()
+        const hour = date.getHours()
+        const minute = date.getMinutes()
+        const second = date.getSeconds()
+        return [year, month, day].map(formatNumber).join('/')
+    }
+
+    function formatNumber(n) {
+        n = n.toString()
+        return n[1] ? n : '0' + n
+    }
+
+    function showDetail(e, currWeek, year) {
+        let eweek = e.week
+        let eDate = new Date(Date.parse(year + "/" + eweek))
+        if (0 != currWeek) {
+            eDate.setDate(eDate.getDate() - currWeek * 7)
+        }
+        let windex = indexOf(week, formatTimePicker(eDate))
+        let dindex = e.index - 1
+        let name = e.name
+        if (course[windex][dindex]) {
+            let c = JSON.parse(course[windex][dindex])
+            c.xq = castWeek(c.xq)
+            $.alert(`<div style="text-align: left;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">课程状态：${c.tdzt}<br />课程类型：${c.kcbs}<br />班级名称：${c.bjmc}<br />周次：${c.zc}<br />星期:${c.xq}<br />节次：${c.jc}<br />教室名称：${c.jsmc || ''}<br />课程编号：${c.kcbh || ''}<br />课程名称：${c.kcmc}<br />教师：${c.xm || ''}<br />学年学期：${c.xnxq}<br />校区：${c.xqmc || ''}</div>`, "详细信息")
+        }
+    }
+
+    var courseList = [["操作系统<br/>@吴嘉伟<br/>@J10-313","操作系统<br/>@吴嘉伟<br/>@J10-313","","","计算机组成原理<br/>@陈琪<br/>@J10-305","计算机组成原理<br/>@陈琪<br/>@J10-305","","","",""],["数据库系统原理与应用<br/>@曾历<br/>@J10-303","数据库系统原理与应用<br/>@曾历<br/>@J10-303","","","操作系统<br/>@吴嘉伟<br/>@S5-206","操作系统<br/>@吴嘉伟<br/>@S5-206","智能语言基础<br/>@徐飞龙<br/>@J10-402","智能语言基础<br/>@徐飞龙<br/>@J10-402","",""],["WEB程序开发<br/>@吴继伟<br/>@J18-505","WEB程序开发<br/>@吴继伟<br/>@J18-505","智能语言基础<br/>@徐飞龙<br/>@J18-505","智能语言基础<br/>@徐飞龙<br/>@J18-505","","","前端技术<br/>@钟实<br/>@S1-401","前端技术<br/>@钟实<br/>@S1-401","",""],["","","数据库系统原理与应用<br/>@曾历<br/>@J18-404","数据库系统原理与应用<br/>@曾历<br/>@J18-404","电子技术及逻辑电路<br/>@薛飞<br/>@J10-114","电子技术及逻辑电路<br/>@薛飞<br/>@J10-114","电子技术及逻辑电路<br/>@薛飞<br/>@J18-504","电子技术及逻辑电路<br/>@薛飞<br/>@J18-504","",""],["","","WEB程序开发<br/>@吴继伟<br/>@J10-314","WEB程序开发<br/>@吴继伟<br/>@J10-314","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]]
+    var course = [["{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328ACE2D066E0630B96CE0A272D\",\"jc\":\"0102\",\"jsmc\":\"J10-313\",\"kcbh\":\"102020301406\",\"kcbs\":\"理论课\",\"kcmc\":\"操作系统\",\"tdzt\":\"正常\",\"xm\":\"吴嘉伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"1\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"2025990235\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328ACE2D066E0630B96CE0A272D\",\"jc\":\"0102\",\"jsmc\":\"J10-313\",\"kcbh\":\"102020301406\",\"kcbs\":\"理论课\",\"kcmc\":\"操作系统\",\"tdzt\":\"正常\",\"xm\":\"吴嘉伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"1\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"2025990235\"}","","","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B619D066E0630B96CE0A272D\",\"jc\":\"0506\",\"jsmc\":\"J10-305\",\"kcbh\":\"1020203011795\",\"kcbs\":\"理论课\",\"kcmc\":\"计算机组成原理\",\"tdzt\":\"正常\",\"xm\":\"陈琪\",\"xnxq\":\"2026-2027-1\",\"xq\":\"1\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"2025990132\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B619D066E0630B96CE0A272D\",\"jc\":\"0506\",\"jsmc\":\"J10-305\",\"kcbh\":\"1020203011795\",\"kcbs\":\"理论课\",\"kcmc\":\"计算机组成原理\",\"tdzt\":\"正常\",\"xm\":\"陈琪\",\"xnxq\":\"2026-2027-1\",\"xq\":\"1\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"2025990132\"}","","","",""],["{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328A710D066E0630B96CE0A272D\",\"jc\":\"0102\",\"jsmc\":\"J10-303\",\"kcbh\":\"1020203011814\",\"kcbs\":\"理论课\",\"kcmc\":\"数据库系统原理与应用\",\"tdzt\":\"正常\",\"xm\":\"曾历\",\"xnxq\":\"2026-2027-1\",\"xq\":\"2\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1,3,5,7,9,11,13,15,17\",\"zcmx\":\",1,3,5,7,9,11,13,15,17,\",\"zgh\":\"202199307\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328A710D066E0630B96CE0A272D\",\"jc\":\"0102\",\"jsmc\":\"J10-303\",\"kcbh\":\"1020203011814\",\"kcbs\":\"理论课\",\"kcmc\":\"数据库系统原理与应用\",\"tdzt\":\"正常\",\"xm\":\"曾历\",\"xnxq\":\"2026-2027-1\",\"xq\":\"2\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1,3,5,7,9,11,13,15,17\",\"zcmx\":\",1,3,5,7,9,11,13,15,17,\",\"zgh\":\"202199307\"}","","","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328B2E2D066E0630B96CE0A272D\",\"jc\":\"0506\",\"jsmc\":\"S5-206\",\"kcbh\":\"102020301406\",\"kcbs\":\"理论课\",\"kcmc\":\"操作系统\",\"tdzt\":\"正常\",\"xm\":\"吴嘉伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"2\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1,3,5,7,9,11,13,15,17\",\"zcmx\":\",1,3,5,7,9,11,13,15,17,\",\"zgh\":\"2025990235\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328B2E2D066E0630B96CE0A272D\",\"jc\":\"0506\",\"jsmc\":\"S5-206\",\"kcbh\":\"102020301406\",\"kcbs\":\"理论课\",\"kcmc\":\"操作系统\",\"tdzt\":\"正常\",\"xm\":\"吴嘉伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"2\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1,3,5,7,9,11,13,15,17\",\"zcmx\":\",1,3,5,7,9,11,13,15,17,\",\"zgh\":\"2025990235\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B28BD066E0630B96CE0A272D\",\"jc\":\"0708\",\"jsmc\":\"J10-402\",\"kcbh\":\"1020203041832\",\"kcbs\":\"理论课\",\"kcmc\":\"智能语言基础\",\"tdzt\":\"正常\",\"xm\":\"徐飞龙\",\"xnxq\":\"2026-2027-1\",\"xq\":\"2\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"200199015\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B28BD066E0630B96CE0A272D\",\"jc\":\"0708\",\"jsmc\":\"J10-402\",\"kcbh\":\"1020203041832\",\"kcbs\":\"理论课\",\"kcmc\":\"智能语言基础\",\"tdzt\":\"正常\",\"xm\":\"徐飞龙\",\"xnxq\":\"2026-2027-1\",\"xq\":\"2\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"200199015\"}","",""],["{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328BFC5D066E0630B96CE0A272D\",\"jc\":\"0102\",\"jsmc\":\"J18-505\",\"kcbh\":\"1020203031799\",\"kcbs\":\"理论课\",\"kcmc\":\"WEB程序开发\",\"tdzt\":\"正常\",\"xm\":\"吴继伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"3\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"202399490\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328BFC5D066E0630B96CE0A272D\",\"jc\":\"0102\",\"jsmc\":\"J18-505\",\"kcbh\":\"1020203031799\",\"kcbs\":\"理论课\",\"kcmc\":\"WEB程序开发\",\"tdzt\":\"正常\",\"xm\":\"吴继伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"3\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"202399490\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B658D066E0630B96CE0A272D\",\"jc\":\"0304\",\"jsmc\":\"J18-505\",\"kcbh\":\"1020203041832\",\"kcbs\":\"理论课\",\"kcmc\":\"智能语言基础\",\"tdzt\":\"正常\",\"xm\":\"徐飞龙\",\"xnxq\":\"2026-2027-1\",\"xq\":\"3\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"200199015\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B658D066E0630B96CE0A272D\",\"jc\":\"0304\",\"jsmc\":\"J18-505\",\"kcbh\":\"1020203041832\",\"kcbs\":\"理论课\",\"kcmc\":\"智能语言基础\",\"tdzt\":\"正常\",\"xm\":\"徐飞龙\",\"xnxq\":\"2026-2027-1\",\"xq\":\"3\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"200199015\"}","","","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328C101D066E0630B96CE0A272D\",\"jc\":\"0708\",\"jsmc\":\"S1-401\",\"kcbh\":\"1020303041830\",\"kcbs\":\"理论课\",\"kcmc\":\"前端技术\",\"tdzt\":\"正常\",\"xm\":\"钟实\",\"xnxq\":\"2026-2027-1\",\"xq\":\"3\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"200699153\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328C101D066E0630B96CE0A272D\",\"jc\":\"0708\",\"jsmc\":\"S1-401\",\"kcbh\":\"1020303041830\",\"kcbs\":\"理论课\",\"kcmc\":\"前端技术\",\"tdzt\":\"正常\",\"xm\":\"钟实\",\"xnxq\":\"2026-2027-1\",\"xq\":\"3\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"200699153\"}","",""],["","","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328C04DD066E0630B96CE0A272D\",\"jc\":\"0304\",\"jsmc\":\"J18-404\",\"kcbh\":\"1020203011814\",\"kcbs\":\"理论课\",\"kcmc\":\"数据库系统原理与应用\",\"tdzt\":\"正常\",\"xm\":\"曾历\",\"xnxq\":\"2026-2027-1\",\"xq\":\"4\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"202199307\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328C04DD066E0630B96CE0A272D\",\"jc\":\"0304\",\"jsmc\":\"J18-404\",\"kcbh\":\"1020203011814\",\"kcbs\":\"理论课\",\"kcmc\":\"数据库系统原理与应用\",\"tdzt\":\"正常\",\"xm\":\"曾历\",\"xnxq\":\"2026-2027-1\",\"xq\":\"4\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"202199307\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328AABBD066E0630B96CE0A272D\",\"jc\":\"0506\",\"jsmc\":\"J10-114\",\"kcbh\":\"1020202011805\",\"kcbs\":\"理论课\",\"kcmc\":\"电子技术及逻辑电路\",\"tdzt\":\"正常\",\"xm\":\"薛飞\",\"xnxq\":\"2026-2027-1\",\"xq\":\"4\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"201599184\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328AABBD066E0630B96CE0A272D\",\"jc\":\"0506\",\"jsmc\":\"J10-114\",\"kcbh\":\"1020202011805\",\"kcbs\":\"理论课\",\"kcmc\":\"电子技术及逻辑电路\",\"tdzt\":\"正常\",\"xm\":\"薛飞\",\"xnxq\":\"2026-2027-1\",\"xq\":\"4\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1-17\",\"zcmx\":\",1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"201599184\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B38ED066E0630B96CE0A272D\",\"jc\":\"0708\",\"jsmc\":\"J18-504\",\"kcbh\":\"1020202011805\",\"kcbs\":\"理论课\",\"kcmc\":\"电子技术及逻辑电路\",\"tdzt\":\"正常\",\"xm\":\"薛飞\",\"xnxq\":\"2026-2027-1\",\"xq\":\"4\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1,3,5,7,9,11,13,15,17\",\"zcmx\":\",1,3,5,7,9,11,13,15,17,\",\"zgh\":\"201599184\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"信息工程学院\",\"id\":\"5A2A7328B38ED066E0630B96CE0A272D\",\"jc\":\"0708\",\"jsmc\":\"J18-504\",\"kcbh\":\"1020202011805\",\"kcbs\":\"理论课\",\"kcmc\":\"电子技术及逻辑电路\",\"tdzt\":\"正常\",\"xm\":\"薛飞\",\"xnxq\":\"2026-2027-1\",\"xq\":\"4\",\"xqmc\":\"瑶湖校区\",\"zc\":\"1,3,5,7,9,11,13,15,17\",\"zcmx\":\",1,3,5,7,9,11,13,15,17,\",\"zgh\":\"201599184\"}","",""],["","","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328AAA4D066E0630B96CE0A272D\",\"jc\":\"0304\",\"jsmc\":\"J10-314\",\"kcbh\":\"1020203031799\",\"kcbs\":\"理论课\",\"kcmc\":\"WEB程序开发\",\"tdzt\":\"正常\",\"xm\":\"吴继伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"5\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"202399490\"}","{\"bjmc\":\"24专升本计算机1班\",\"bmmc\":\"大数据学院\",\"id\":\"5A2A7328AAA4D066E0630B96CE0A272D\",\"jc\":\"0304\",\"jsmc\":\"J10-314\",\"kcbh\":\"1020203031799\",\"kcbs\":\"理论课\",\"kcmc\":\"WEB程序开发\",\"tdzt\":\"正常\",\"xm\":\"吴继伟\",\"xnxq\":\"2026-2027-1\",\"xq\":\"5\",\"xqmc\":\"瑶湖校区\",\"zc\":\"5-17\",\"zcmx\":\",5,6,7,8,9,10,11,12,13,14,15,16,17,\",\"zgh\":\"202399490\"}","","","","","",""],["","","","","","","","","",""],["","","","","","","","","",""]]
+    var now = new Date()
+    var day = 0 == now.getDay() ? 7 : now.getDay()
+    var currWeek = 0
+    var weeks = new Array(7)
+    for (let i = 0; i < weeks.length; i++) {
+        let interval = day - i - 1 ? day - i - 1 : 0
+        let time = now.getTime() - 1000 * 60 * 60 * 24 * interval
+        time = new Date(time)
+        weeks[i] = formatTimePicker(time)
+    }
+    // var week = window.innerWidth > 360 ? ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] : ['一', '二', '三', '四', '五', '六', '日']
+    var week = weeks
+    var courseType = [
+        [{index: '01', name: ''}, 1],
+        [{index: '02', name: ''}, 1],
+        [{index: '03', name: ''}, 1],
+        [{index: '04', name: ''}, 1],
+        [{index: '05', name: ''}, 1],
+        [{index: '06', name: ''}, 1],
+        [{index: '07', name: ''}, 1],
+        [{index: '08', name: ''}, 1],
+        [{index: '09', name: ''}, 1],
+        [{index: '10', name: ''}, 1],
+    ]
+    var Timetable = new Timetables({
+        el: '#coursesTable',
+        timetables: courseList,
+        week: week,
+        timetableType: courseType,
+        highlightWeek: day,
+        gridOnClick: function (e) {
+            showDetail(e, currWeek, now.getFullYear())
+        },
+        styles: {
+            Gheight: 50
+        }
+    })
+
+    function prevSchedule() {
+        //请求获取
+        // $.hideLoading()
+        $.showLoading()
+        now = new Date(now.setDate(now.getDate() - 7))
+        day = 0 == now.getDay() ? 7 : now.getDay()
+        weeks = new Array(7)
+        for (let i = 0; i < weeks.length; i++) {
+            let interval = day - i - 1 ? day - i - 1 : 0
+            let time = now.getTime() - 1000 * 60 * 60 * 24 * interval
+            time = new Date(time)
+            weeks[i] = formatTimePicker(time)
+        }
+        let params = {
+            time: formatTime(now)
+        }
+        fly.post("/ksgl/stdSchedule/othersSchedule", params).then(res => {
+            $.hideLoading()
+            res = JSON.parse(res.data)
+            if ("success" == res.status) {
+                courseList = res.list
+                course = res.course
+                currWeek = currWeek - 1
+                Timetable.setOption({
+                    timetables: courseList,
+                    week: weeks,
+                    styles: {
+                        Gheight: 50
+                    },
+                    highlightWeek: day,
+                    timetableType: courseType,
+                    gridOnClick: function (e) {
+                        showDetail(e, currWeek, now.getFullYear())
+                    }
+                })
+                if (0 != currWeek) {
+                    $("div.highlight-week").removeClass("highlight-week")
+                }
+            } else {
+                $.alert("本学期课表似乎查询到头了！", res.message);
+            }
+        }).catch(err => {
+            $.hideLoading()
+            console.log(err)
+            $.alert("请求错误！", "ERROR")
+        })
+
+    }
+
+    function nowSchedule() {
+        //请求获取
+        // $.hideLoading()
+        $.showLoading()
+        currWeek = 0
+        now = new Date()
+        day = 0 == now.getDay() ? 7 : now.getDay()
+        weeks = new Array(7)
+        for (let i = 0; i < weeks.length; i++) {
+            let interval = day - i - 1 ? day - i - 1 : 0
+            let time = now.getTime() - 1000 * 60 * 60 * 24 * interval
+            time = new Date(time)
+            weeks[i] = formatTimePicker(time)
+        }
+        let params = {
+            time: formatTime(now)
+        }
+        fly.post("/ksgl/stdSchedule/othersSchedule", params).then(res => {
+            $.hideLoading()
+            res = JSON.parse(res.data)
+            if ("success" == res.status) {
+                courseList = res.list
+                course = res.course
+                Timetable.setOption({
+                    timetables: courseList,
+                    week: weeks,
+                    styles: {
+                        Gheight: 50
+                    },
+                    highlightWeek: day,
+                    timetableType: courseType,
+                    gridOnClick: function (e) {
+                        showDetail(e, currWeek, now.getFullYear())
+                    }
+                })
+                if (0 != currWeek) {
+                    $("div.highlight-week").removeClass("highlight-week")
+                }
+            } else {
+                $.alert("功能似乎出问题了！", res.message);
+            }
+        }).catch(err => {
+            $.hideLoading()
+            console.log(err)
+            $.alert("请求错误！", "ERROR")
+        })
+    }
+
+
+    function nextSchedule() {
+        //请求获取
+        // $.hideLoading()
+        $.showLoading()
+        now = new Date(now.setDate(now.getDate() + 7))
+        day = 0 == now.getDay() ? 7 : now.getDay()
+        weeks = new Array(7)
+        for (let i = 0; i < weeks.length; i++) {
+            let interval = day - i - 1 ? day - i - 1 : 0
+            let time = now.getTime() - 1000 * 60 * 60 * 24 * interval
+            time = new Date(time)
+            weeks[i] = formatTimePicker(time)
+        }
+        let params = {
+            time: formatTime(now)
+        }
+        fly.post("/ksgl/stdSchedule/othersSchedule", params).then(res => {
+            $.hideLoading()
+            res = JSON.parse(res.data)
+            if ("success" == res.status) {
+                courseList = res.list
+                course = res.course
+                currWeek = currWeek + 1
+                Timetable.setOption({
+                    timetables: courseList,
+                    week: weeks,
+                    styles: {
+                        Gheight: 50
+                    },
+                    highlightWeek: day,
+                    timetableType: courseType,
+                    gridOnClick: function (e) {
+                        showDetail(e, currWeek, now.getFullYear())
+                    }
+                })
+                if (0 != currWeek) {
+                    $("div.highlight-week").removeClass("highlight-week")
+                }
+            } else {
+                $.alert("本学期课表似乎查询到头了！", res.message);
+            }
+        }).catch(err => {
+            $.hideLoading()
+            console.log(err)
+            $.alert("请求错误！", "ERROR")
+        })
+
+    }
+</script>
+	<div class="weui-footer">
+		<!--  	<p class="weui-footer__links">
+			<a href="" class="weui-footer__link">自助服务</a>| <a href=""
+				class="weui-footer__link">首页</a>
+		</p>
+		-->
+		<p class="weui-footer__text">江西科技学院 版权所有 @2025-2030</p>
+	</div>
+	<style>
+.weui-footer {
+	margin: 25px 0 10px 0;
+}
+</style>
+
+</body>
+
+</html>

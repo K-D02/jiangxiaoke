@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_home"
+        android:icon="@drawable/ic_tab_home"
+        android:title="@string/tab_home" />
+    <item
+        android:id="@+id/tab_schedule"
+        android:icon="@drawable/ic_tab_schedule"
+        android:title="@string/tab_schedule" />
+    <item
+        android:id="@+id/tab_power"
+        android:icon="@drawable/ic_tab_power"
+        android:title="@string/tab_power" />
+    <item
+        android:id="@+id/tab_express"
+        android:icon="@drawable/ic_tab_express"
+        android:title="@string/tab_express" />
+    <item
+        android:id="@+id/tab_profile"
+        android:icon="@drawable/ic_tab_profile"
+        android:title="@string/tab_profile" />
+</menu>

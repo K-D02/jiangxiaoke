@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 拍照上传用的临时文件目录：相机 App 往这里写，WebView 再从 FileProvider 取回去 -->
+<paths>
+    <cache-path name="upload" path="upload/" />
+</paths>

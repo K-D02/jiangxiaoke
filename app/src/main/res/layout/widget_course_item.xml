@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 列表项：节次固定在左列，课名居中，教室与老师靠右 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/itemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="22dp"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/itemPeriod"
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="none"
+        android:singleLine="true"
+        android:textColor="@color/text_hint"
+        android:textSize="9.5sp" />
+
+    <TextView
+        android:id="@+id/itemTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/text_primary"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/itemMeta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:ellipsize="end"
+        android:gravity="end"
+        android:maxWidth="120dp"
+        android:singleLine="true"
+        android:textColor="@color/text_hint"
+        android:textSize="9.5sp"
+        android:visibility="gone" />
+
+</LinearLayout>

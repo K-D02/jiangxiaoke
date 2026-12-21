@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 开机后重装保活闹钟，否则重启一次会话就不再续期了 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 申请电池优化白名单：被系统冻结时闹钟不跑，会话就续不上 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- 身份码跳转要在 Android 11+ 上判断平台 App 是否已安装、能否接收对应 scheme，
+         不声明 queries 时包可见性受限，查询会一律返回「未安装」 -->
+    <queries>
+        <package android:name="com.tencent.mm" />
+        <package android:name="com.taobao.taobao" />
+        <package android:name="com.xunmeng.pinduoduo" />
+        <package android:name="com.jingdong.app.mall" />
+        <package android:name="com.ss.android.ugc.aweme" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="taobao" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="pinduoduo" />
+        </intent>
+        <!-- 上传附件时「拍照」那一项要让选择器知道本机有相机 -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.JiangXiaoKe">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ServiceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ImportActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".WebActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <!-- 后台续期：定时探一次门户，把滑动过期的时间往后推 -->
+        <receiver
+            android:name=".KeepAliveReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 拍照上传附件：相机 App 拿不到我们 cache 目录的 file:// 路径，
+             必须换成 FileProvider 的 content:// 再带授权给它 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- 标准版小组件的课程列表数据源：桌面要能下滑看全，只能用集合 widget -->
+        <service
+            android:name=".ScheduleWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- 桌面小组件：本地课表，离线可用。三种版式，用户在添加时按格子挑 -->
+        <receiver
+            android:name=".TodayWidget"
+            android:exported="true"
+            android:label="@string/widget_desc">
+            <!-- 日期刷新统一走这个 receiver：闹钟 + 系统时间变化 + 开机/升级 + 亮屏。
+                 OPPO/ColorOS 会明显推迟普通闹钟，多留几条触发器才不会停在前一天。 -->
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.SCREEN_ON" />
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_REFRESH" />
+                <!-- 手动翻页的箭头/日期：ColorOS 等国产 ROM 只放行 manifest 里
+                     声明过的 action，漏注册会让「点箭头切前后天」完全没反应 -->
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_PREV" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_NEXT" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_TODAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
+        <receiver
+            android:name=".CompactWidget"            android:exported="true"
+            android:label="@string/widget_compact_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_REFRESH" />
+                <!-- 紧凑版的箭头同样要注册翻页 action，否则 ColorOS 上点不动 -->
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_PREV" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_NEXT" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_TODAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_compact_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WideWidget"
+            android:exported="true"
+            android:label="@string/widget_wide_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_REFRESH" />
+                <!-- 宽版的箭头同样要注册翻页 action，否则 ColorOS 上点不动 -->
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_PREV" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_NEXT" />
+                <action android:name="cn.jxut.jiangxiaoke.WIDGET_TODAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wide_info" />
+        </receiver>
+    </application>
+
+</manifest>

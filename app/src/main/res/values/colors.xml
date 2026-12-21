@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+
+    <!-- 品牌色：学院蓝，比上一版更明快，保持可信感 -->
+    <color name="brand">#FF2757C4</color>
+    <color name="brand_dark">#FF1B3E8F</color>
+    <color name="brand_mid">#FF3B6BE0</color>
+    <color name="brand_light">#FFE8EFFD</color>
+    <color name="brand_light2">#FFF3F7FF</color>
+
+    <!-- 中性层：背景、浮起面、分割线 -->
+    <color name="bg">#FFF5F7FB</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_sunken">#FFF7F9FC</color>
+    <color name="border">#FFEDF0F6</color>
+    <color name="divider">#FFF1F4F9</color>
+
+    <!-- 简约版：一页一底色，卡片靠一根细线立起来，不用阴影和渐变 -->
+    <color name="page">#FFF6F7F9</color>
+    <color name="line">#FFEBEDF2</color>
+    <color name="line_soft">#FFF2F4F7</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="card_soft">#FFFAFBFC</color>
+    <color name="tile_bg">#FFF2F4F7</color>
+
+    <!-- 文字三级：标题 / 正文 / 辅助 -->
+    <color name="text_primary">#FF101828</color>
+    <color name="text_secondary">#FF475467</color>
+    <color name="text_hint">#FF98A2B3</color>
+
+    <!-- 功能色 -->
+    <color name="power">#FFD98324</color>
+    <color name="power_light">#FFFDF3E2</color>
+    <color name="express">#FFE0643B</color>
+    <color name="express_light">#FFFDEEE8</color>
+    <color name="schedule">#FF2757C4</color>
+    <color name="schedule_light">#FFE8EFFD</color>
+    <color name="success">#FF0E9F6E</color>
+    <color name="success_light">#FFE6F6F0</color>
+    <color name="danger">#FFD14343</color>
+    <color name="danger_light">#FFFDECEC</color>
+
+    <!-- 课表调色板：填充 / 色条，六组 -->
+    <color name="course_0_fill">#FFE9F0FE</color>
+    <color name="course_0_bar">#FF3563CE</color>
+    <color name="course_1_fill">#FFFDEDE6</color>
+    <color name="course_1_bar">#FFDD6B3C</color>
+    <color name="course_2_fill">#FFFCF4E0</color>
+    <color name="course_2_bar">#FFCF9A24</color>
+    <color name="course_3_fill">#FFE7F5EF</color>
+    <color name="course_3_bar">#FF19956B</color>
+    <color name="course_4_fill">#FFF0EDFC</color>
+    <color name="course_4_bar">#FF6F5AC8</color>
+    <color name="course_5_fill">#FFE6F3F7</color>
+    <color name="course_5_bar">#FF1B8AA0</color>
+
+    <color name="scrim">#66000000</color>
+</resources>

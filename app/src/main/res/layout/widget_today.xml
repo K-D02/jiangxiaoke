@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  标准版：标题 + 副标题 + 课程列表 + 底部提示。
+  课程区用 ListView（集合 widget，官方支持滚动）：当天的课比格子能显示的多时，
+  用户可以直接在小组件上下滑看全，不再被裁掉。
+  RemoteViews 的白名单里没有 ScrollView，所以这里只能用集合组件。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widgetPrev"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="前一天"
+            android:gravity="center"
+            android:text="\u2039"
+            android:textColor="@color/text_secondary"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/widgetTitle"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="\u5468\u4e00 \u00b7 12/09"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetNextDay"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="后一天"
+            android:gravity="center"
+            android:text="\u203a"
+            android:textColor="@color/text_secondary"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/widgetRefresh"
+            android:layout_width="28dp"
+            android:layout_height="36dp"
+            android:contentDescription="重新读取本地课表"
+            android:gravity="center"
+            android:text="\u21bb"
+            android:textColor="@color/text_hint"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widgetSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:singleLine="true"
+        android:text="\u6253\u5f00\u5e94\u7528\u540e\u663e\u793a\u672c\u5730\u8bfe\u7a0b"
+        android:textColor="@color/text_hint"
+        android:textSize="11sp" />
+
+    <ListView
+        android:id="@+id/widgetList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="2dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
+
+    <TextView
+        android:id="@+id/widgetEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:singleLine="true"
+        android:text="\u4eca\u5929\u6ca1\u6709\u8bfe"
+        android:textColor="@color/text_hint"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widgetNext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:singleLine="true"
+        android:text="\u70b9\u5f00\u770b\u6574\u5468\u8bfe\u8868"
+        android:textColor="@color/brand"
+        android:textSize="11sp" />
+
+</LinearLayout>
