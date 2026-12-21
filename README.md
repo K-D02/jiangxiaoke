@@ -4,6 +4,8 @@
 
 五个主页面：**首页 / 课表 / 电费 / 快递 / 我的**，外加一个**校园服务大厅**（门户接口的原生入口）、一个**课表截图导入页**和**三个桌面课表小组件**。
 
+源码仓库：[github.com/K-D02/jiangxiaoke](https://github.com/K-D02/jiangxiaoke) · 开源协议：[MIT License](LICENSE)（详见文末「十、开源协议」）。
+
 > **2.8.35（翻页数据延迟/不准/标题与列表错位：adapter data 去掉偏移）**
 >
 > 用户反馈（截图）：标题已是「周二 12/15」，列表却还是周一的课，底部显示
@@ -995,9 +997,9 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 
 ---
 
-## 八、测试清单（153 项，全部通过）
+## 八、测试清单（260 项，全部通过）
 
-跑法：`gradle testReleaseUnitTest`，报告在 `app/build/reports/tests/testReleaseUnitTest/index.html`。
+跑法：`./gradlew testDebugUnitTest`（Windows 用 `gradlew.bat`），报告在 `app/build/reports/tests/testDebugUnitTest/index.html`。
 
 | 测试 | 验证内容 |
 |---|---|
@@ -1086,4 +1088,9 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 
 ## 十、开源协议
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目基于 [MIT License](LICENSE) 开源（Copyright (c) 2026 K-D02）。
+
+- 你可以自由使用、修改、分发、商用本项目的代码，但需保留 `LICENSE` 文件与版权声明。
+- 软件按「现状」提供，不附带任何明示或默示的担保；使用产生的后果由使用者自行承担（见「九、免责声明」）。
+- 学校名称、校徽等标识权利归江西科技学院所有；本项目为独立的第三方客户端，与学校官方无关。
+- 欢迎通过 [GitHub Issues](https://github.com/K-D02/jiangxiaoke/issues) 反馈问题或提交 Pull Request。
