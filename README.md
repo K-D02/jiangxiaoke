@@ -1,6 +1,6 @@
 # 江小科 · 江西科技学院校园助手（Android）
 
-一个真正接入江西科技学院校园系统的原生 Android 客户端。安装包：`dist/江小科-v2.8.35.apk`（含离线中文 OCR 模型；签名已校验）。
+一个真正接入江西科技学院校园系统的原生 Android 客户端。安装包：[JiangXiaoKe-v2.8.35.apk](https://github.com/K-D02/jiangxiaoke/releases/download/v2.8.35/JiangXiaoKe-v2.8.35.apk)（含离线中文 OCR 模型；签名已校验）。
 
 五个主页面：**首页 / 课表 / 电费 / 快递 / 我的**，外加一个**校园服务大厅**（门户接口的原生入口）、一个**课表截图导入页**和**三个桌面课表小组件**。
 
@@ -933,10 +933,10 @@ Android 11 起查询别的应用需要 `queries` 声明，否则会一律误判�
 环境：JDK 17+（本机用 21）、Android SDK Platform 34、Build-Tools 34.0.0、Gradle 8.7
 
 ```bash
-echo "sdk.dir=D:/android-sdk" > local.properties
+echo "sdk.dir=<你的 Android SDK 路径>" > local.properties
 
-gradle testDebugUnitTest      # 260 项
-gradle assembleRelease        # 产物 app/build/outputs/apk/release/app-release.apk
+./gradlew testDebugUnitTest      # 260 项（Windows 用 gradlew.bat）
+./gradlew assembleRelease        # 产物 app/build/outputs/apk/release/app-release.apk
 ```
 
 签名：仓库不包含签名证书与口令。需要自行发布时，在项目根目录新建 `keystore.properties`（已在 `.gitignore` 中忽略）：
