@@ -12,6 +12,8 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.view.ContextThemeWrapper;
+import android.view.LayoutInflater;
+import android.view.View;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -189,6 +191,19 @@ public class ThemeNotifyTest {
         assertEquals(0xB3FFFFFF, glass);
         assertTrue("默认主题导航玻璃应半透明", (glass >>> 24) < 0xFF);
         assertEquals(0x260F172A, stroke);
+    }
+
+    @Test
+    public void homeHasLibraryEntryAndSeatReminder() {
+        Context themed = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe);
+        View home = LayoutInflater.from(themed).inflate(R.layout.view_home, null);
+        assertNotNull("首页应有图书馆入口", home.findViewById(R.id.homeLibraryHead));
+        assertNotNull(home.findViewById(R.id.homeLibraryOpen));
+        assertNotNull("首页应有图书馆座位到期记录列表", home.findViewById(R.id.homeSeatList));
+        assertNotNull("首页应有添加座位到期时间按钮", home.findViewById(R.id.homeBtnAddSeat));
+        // 设置页只保留座位提醒开关，记录列表已搬到首页
+        View settings = LayoutInflater.from(themed).inflate(R.layout.activity_settings, null);
+        assertNotNull(settings.findViewById(R.id.switchSeat));
     }
 
     // ==================== 通知调度纯逻辑 ====================

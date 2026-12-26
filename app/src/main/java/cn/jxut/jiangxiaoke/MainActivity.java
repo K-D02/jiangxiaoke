@@ -1,5 +1,6 @@
 package cn.jxut.jiangxiaoke;
 
+import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -9,6 +10,7 @@ import android.net.Uri;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.Log;
@@ -566,6 +568,8 @@ public class MainActivity extends BaseActivity {
         v.findViewById(R.id.cardExpress).setOnClickListener(x -> nav.setSelectedItemId(R.id.tab_express));
         v.findViewById(R.id.cardPortal).setOnClickListener(x -> openService());
         v.findViewById(R.id.cardLeave).setOnClickListener(x -> openLeave());
+        v.findViewById(R.id.homeLibraryHead).setOnClickListener(x -> openLibrary());
+        v.findViewById(R.id.homeBtnAddSeat).setOnClickListener(x -> pickSeatTime());
 
         // 首页只看「今天」太窄了：往前翻能对账「昨天上过什么」，往后翻能安排明天带哪本书
         v.findViewById(R.id.homePrevDay).setOnClickListener(x -> shiftHomeDay(-1));
@@ -723,6 +727,147 @@ public class MainActivity extends BaseActivity {
         addEntry(entries, "统一身份认证", Jxut.isLoggedIn() ? "已登录，可管理账号" : "尚未登录",
                 R.drawable.ic_tab_profile, false,
                 () -> startActivity(new Intent(this, LoginActivity.class)));
+
+        // 图书馆座位到期记录放首页：随时能看一眼、顺手加一条
+        bindHomeSeats();
+    }
+
+    /** 图书馆座位预约（门户独立 H5，WebView 会复用已登录的 Cookie） */
+    private void openLibrary() {
+        openWeb(PortalApi.url("/tsg/homeWx/1"), "图书馆预约");
+    }
+
+    /** 首页图书馆卡片里的座位到期记录列表 */
+    private void bindHomeSeats() {
+        if (homeView == null) {
+            return;
+        }
+        LinearLayout seatList = homeView.findViewById(R.id.homeSeatList);
+        if (seatList == null) {
+            return;
+        }
+        seatList.removeAllViews();
+        List<SeatStore.Seat> all = SeatStore.load();
+        long now = System.currentTimeMillis();
+        float d = getResources().getDisplayMetrics().density;
+        if (all.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText("还没有记录座位到期时间，预约后点下方按钮记一笔");
+            empty.setTextSize(12);
+            empty.setTextColor(color(R.color.text_hint));
+            empty.setPadding(0, dp(4), 0, dp(6));
+            seatList.addView(empty);
+            return;
+        }
+        SimpleDateFormat hm = new SimpleDateFormat("HH:mm", Locale.CHINA);
+        SimpleDateFormat mdhm = new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA);
+        SimpleDateFormat md = new SimpleDateFormat("yyyyMMdd", Locale.CHINA);
+        for (final SeatStore.Seat s : all) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(color(R.color.surface));
+            bg.setCornerRadius(16 * d);
+            bg.setStroke(Math.round(d), color(R.color.line));
+            row.setBackground(bg);
+            int p = Math.round(13 * d);
+            row.setPadding(p, Math.round(10 * d), Math.round(8 * d), Math.round(10 * d));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = Math.round(8 * d);
+            row.setLayoutParams(rlp);
+
+            boolean today = md.format(new Date(s.expireAt)).equals(md.format(new Date(now)));
+            String when = today ? hm.format(new Date(s.expireAt)) : mdhm.format(new Date(s.expireAt));
+            String state;
+            if (!NotifyPrefs.isSeatEnabled(this)) {
+                state = "座位提醒已关闭";
+            } else if (s.expireAt <= now) {
+                state = "已过期";
+            } else if (s.reminded) {
+                state = "已提醒";
+            } else {
+                state = "到期前 15 分钟提醒";
+            }
+
+            LinearLayout mid = new LinearLayout(this);
+            mid.setOrientation(LinearLayout.VERTICAL);
+            mid.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            TextView place = new TextView(this);
+            place.setText(s.place.isEmpty() ? "图书馆座位" : s.place);
+            place.setTextSize(14);
+            place.setTextColor(color(R.color.text_primary));
+            mid.addView(place);
+            TextView meta = new TextView(this);
+            meta.setText(when + " 到期 · " + state);
+            meta.setTextSize(11);
+            meta.setTextColor(color(R.color.text_hint));
+            meta.setPadding(0, Math.round(3 * d), 0, 0);
+            mid.addView(meta);
+            row.addView(mid);
+
+            TextView del = new TextView(this);
+            del.setText("删除");
+            del.setTextSize(13);
+            del.setTextColor(color(R.color.brand));
+            int dpad = Math.round(9 * d);
+            del.setPadding(dpad, dpad, dpad, dpad);
+            del.setClickable(true);
+            del.setOnClickListener(v -> {
+                SeatStore.remove(this, s.id);
+                NotifyScheduler.rescheduleAll(this);
+                refreshHome();
+            });
+            row.addView(del);
+            seatList.addView(row);
+        }
+    }
+
+    /** 选座位到期时间（默认一小时后）→ 再填座位位置 → 记到首页并排提醒 */
+    private void pickSeatTime() {
+        Calendar def = Calendar.getInstance();
+        def.add(Calendar.HOUR_OF_DAY, 1);
+        new TimePickerDialog(this, (view, hour, minute) -> {
+            Calendar expire = Calendar.getInstance();
+            expire.set(Calendar.HOUR_OF_DAY, hour);
+            expire.set(Calendar.MINUTE, minute);
+            expire.set(Calendar.SECOND, 0);
+            expire.set(Calendar.MILLISECOND, 0);
+            if (expire.getTimeInMillis() <= System.currentTimeMillis()) {
+                // 选了一个已经过去的时间点，按「明天这个时间」记录更符合直觉
+                expire.add(Calendar.DAY_OF_MONTH, 1);
+                toast("已按明天 " + String.format(Locale.CHINA, "%02d:%02d", hour, minute) + " 到期记录");
+            }
+            askSeatPlace(expire.getTimeInMillis());
+        }, def.get(Calendar.HOUR_OF_DAY), def.get(Calendar.MINUTE), true).show();
+    }
+
+    private void askSeatPlace(final long expireAt) {
+        final EditText input = new EditText(this);
+        input.setHint("如：三楼自习区 A12（可留空）");
+        input.setSingleLine(true);
+        input.setTextSize(14);
+        input.setTextColor(color(R.color.text_primary));
+        input.setHintTextColor(color(R.color.text_hint));
+        FrameLayout wrap = new FrameLayout(this);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        wrap.setPadding(pad, pad / 3, pad, 0);
+        wrap.addView(input, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("座位位置")
+                .setView(wrap)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("保存", (d, w) -> {
+                    SeatStore.add(this, input.getText().toString(), expireAt);
+                    NotifyScheduler.rescheduleAll(this);
+                    refreshHome();
+                    toast("已记录，到期前 15 分钟提醒");
+                })
+                .show();
     }
 
     private View courseRow(Course c) {

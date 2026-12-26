@@ -50,7 +50,6 @@ public class SettingsActivity extends BaseActivity {
     private SwitchMaterial switchInfo;
     private SwitchMaterial switchSeat;
     private SwitchMaterial switchIsland;
-    private LinearLayout seatList;
 
     /** 刷新开关状态时抑制监听，避免 setChecked 反过来写偏好、重排闹钟 */
     private boolean suppress;
@@ -78,12 +77,10 @@ public class SettingsActivity extends BaseActivity {
         switchInfo = findViewById(R.id.switchInfo);
         switchSeat = findViewById(R.id.switchSeat);
         switchIsland = findViewById(R.id.switchIsland);
-        seatList = findViewById(R.id.seatList);
 
         ((ImageButton) findViewById(R.id.settingsBack)).setOnClickListener(v -> finish());
         findViewById(R.id.rowNotifyPerm).setOnClickListener(v -> requestOrOpenNotifySettings());
         findViewById(R.id.btnTestNotify).setOnClickListener(v -> sendTest());
-        findViewById(R.id.btnAddSeat).setOnClickListener(v -> pickSeatTime());
 
         buildThemeGrid();
         bindSwitches();
@@ -278,130 +275,6 @@ public class SettingsActivity extends BaseActivity {
                 ? "已发送测试通知，顶部会滑出灵动岛" : "已发送测试通知");
     }
 
-    // ==================== 图书馆座位 ====================
-
-    private void pickSeatTime() {
-        Calendar def = Calendar.getInstance();
-        def.add(Calendar.HOUR_OF_DAY, 1);
-        new TimePickerDialog(this, (view, hour, minute) -> {
-            Calendar expire = Calendar.getInstance();
-            expire.set(Calendar.HOUR_OF_DAY, hour);
-            expire.set(Calendar.MINUTE, minute);
-            expire.set(Calendar.SECOND, 0);
-            expire.set(Calendar.MILLISECOND, 0);
-            if (expire.getTimeInMillis() <= System.currentTimeMillis()) {
-                // 选了一个已经过去的时间点，按「明天这个时间」记录更符合直觉
-                expire.add(Calendar.DAY_OF_MONTH, 1);
-                toast("已按明天 " + String.format(Locale.CHINA, "%02d:%02d", hour, minute) + " 到期记录");
-            }
-            askSeatPlace(expire.getTimeInMillis());
-        }, def.get(Calendar.HOUR_OF_DAY), def.get(Calendar.MINUTE), true).show();
-    }
-
-    private void askSeatPlace(final long expireAt) {
-        final EditText input = new EditText(this);
-        input.setHint("如：三楼自习区 A12（可留空）");
-        input.setSingleLine(true);
-        input.setTextSize(14);
-        input.setTextColor(ThemeKit.attrColor(this, R.attr.jx_text_primary));
-        input.setHintTextColor(ThemeKit.attrColor(this, R.attr.jx_text_hint));
-        FrameLayout wrap = new FrameLayout(this);
-        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
-        wrap.setPadding(pad, pad / 3, pad, 0);
-        wrap.addView(input, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("座位位置")
-                .setView(wrap)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("保存", (d, w) -> {
-                    SeatStore.add(this, input.getText().toString(), expireAt);
-                    NotifyScheduler.rescheduleAll(this);
-                    refresh();
-                    toast("已记录，到期前 15 分钟提醒");
-                })
-                .show();
-    }
-
-    private void bindSeatList() {
-        seatList.removeAllViews();
-        List<SeatStore.Seat> all = SeatStore.load();
-        long now = System.currentTimeMillis();
-        float d = getResources().getDisplayMetrics().density;
-        if (all.isEmpty()) {
-            TextView empty = new TextView(this);
-            empty.setText("还没有记录座位到期时间");
-            empty.setTextSize(12);
-            empty.setTextColor(ThemeKit.attrColor(this, R.attr.jx_text_hint));
-            empty.setPadding(0, Math.round(10 * d), 0, Math.round(6 * d));
-            seatList.addView(empty);
-            return;
-        }
-        SimpleDateFormat hm = new SimpleDateFormat("HH:mm", Locale.CHINA);
-        SimpleDateFormat mdhm = new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA);
-        SimpleDateFormat md = new SimpleDateFormat("yyyyMMdd", Locale.CHINA);
-        for (final SeatStore.Seat s : all) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(ThemeKit.attrColor(this, R.attr.jx_card));
-            bg.setCornerRadius(16 * d);
-            bg.setStroke(Math.round(d), ThemeKit.attrColor(this, R.attr.jx_line));
-            row.setBackground(bg);
-            int p = Math.round(13 * d);
-            row.setPadding(p, Math.round(10 * d), Math.round(8 * d), Math.round(10 * d));
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rlp.bottomMargin = Math.round(8 * d);
-            row.setLayoutParams(rlp);
-
-            boolean today = md.format(new Date(s.expireAt)).equals(md.format(new Date(now)));
-            String when = today ? hm.format(new Date(s.expireAt)) : mdhm.format(new Date(s.expireAt));
-            String state;
-            if (s.expireAt <= now) {
-                state = "已过期";
-            } else if (s.reminded) {
-                state = "已提醒";
-            } else {
-                state = "到期前 15 分钟提醒";
-            }
-
-            LinearLayout mid = new LinearLayout(this);
-            mid.setOrientation(LinearLayout.VERTICAL);
-            mid.setLayoutParams(new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            TextView place = new TextView(this);
-            place.setText(s.place.isEmpty() ? "图书馆座位" : s.place);
-            place.setTextSize(14);
-            place.setTextColor(ThemeKit.attrColor(this, R.attr.jx_text_primary));
-            mid.addView(place);
-            TextView meta = new TextView(this);
-            meta.setText(when + " 到期 · " + state);
-            meta.setTextSize(11);
-            meta.setTextColor(ThemeKit.attrColor(this, R.attr.jx_text_hint));
-            meta.setPadding(0, Math.round(3 * d), 0, 0);
-            mid.addView(meta);
-            row.addView(mid);
-
-            TextView del = new TextView(this);
-            del.setText("删除");
-            del.setTextSize(13);
-            del.setTextColor(ThemeKit.attrColor(this, R.attr.jx_brand));
-            int dpad = Math.round(9 * d);
-            del.setPadding(dpad, dpad, dpad, dpad);
-            del.setClickable(true);
-            del.setOnClickListener(v -> {
-                SeatStore.remove(this, s.id);
-                NotifyScheduler.rescheduleAll(this);
-                refresh();
-            });
-            row.addView(del);
-            seatList.addView(row);
-        }
-    }
-
     // ==================== 刷新 ====================
 
     private void refresh() {
@@ -428,7 +301,6 @@ public class SettingsActivity extends BaseActivity {
         switchIsland.setChecked(NotifyPrefs.isIslandEnabled(this));
         suppress = false;
 
-        bindSeatList();
     }
 
     private void toast(String s) {

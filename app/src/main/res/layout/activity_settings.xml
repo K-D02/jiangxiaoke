@@ -47,7 +47,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="主题配色 · 通知提醒 · 图书馆座位"
+                android:text="主题配色 · 通知提醒"
                 android:textColor="?attr/jx_text_hint"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -324,7 +324,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="座位到期前 15 分钟提醒（在下方记录到期时间）"
+                            android:text="座位到期前 15 分钟提醒（在首页记录到期时间）"
                             android:textColor="?attr/jx_text_hint"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -384,48 +384,6 @@
                 android:layout_marginTop="12dp"
                 android:text="发送一条测试通知" />
 
-            <!-- ==================== 图书馆座位 ==================== -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:text="图书馆座位"
-                android:textColor="?attr/jx_text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:lineSpacingExtra="2dp"
-                android:text="预约好座位后记下到期时间，到期前 15 分钟提醒你；到点记得带走物品或续约"
-                android:textColor="?attr/jx_text_hint"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:id="@+id/seatList"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="vertical" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddSeat"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="添加座位到期时间" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:lineSpacingExtra="2dp"
-                android:text="提醒全部由本机闹钟与本地数据触发，断网也能用；图书馆座位目前为本地记录（学校预约页在 H5 里，暂无法自动读取到期时间）。部分机型需在系统设置里允许自启动，闹钟才不会被省电策略推迟。"
-                android:textColor="?attr/jx_text_hint"
-                android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
