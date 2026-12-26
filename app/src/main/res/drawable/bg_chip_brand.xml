@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 快捷时间胶囊：主题浅底 + 主题字色 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/jx_brand_light" />
+    <corners android:radius="999dp" />
+</shape>

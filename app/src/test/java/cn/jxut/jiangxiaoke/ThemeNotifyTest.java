@@ -14,6 +14,7 @@ import android.content.Intent;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.NumberPicker;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -204,6 +205,48 @@ public class ThemeNotifyTest {
         // 设置页只保留座位提醒开关，记录列表已搬到首页
         View settings = LayoutInflater.from(themed).inflate(R.layout.activity_settings, null);
         assertNotNull(settings.findViewById(R.id.switchSeat));
+    }
+
+    @Test
+    public void seatReminderSheetUsesUnifiedStyle() {
+        Context themed = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
+        View sheet = LayoutInflater.from(themed).inflate(R.layout.sheet_seat, null);
+        // 统一底部弹层：双滚轮选时间 + 快捷胶囊容器 + 位置输入 + 预览与确认
+        assertTrue(sheet.findViewById(R.id.seatHour) instanceof NumberPicker);
+        assertTrue(sheet.findViewById(R.id.seatMinute) instanceof NumberPicker);
+        assertNotNull(sheet.findViewById(R.id.seatPresets));
+        assertNotNull(sheet.findViewById(R.id.seatPlace));
+        assertNotNull(sheet.findViewById(R.id.seatWhen));
+        assertNotNull(sheet.findViewById(R.id.seatSummary));
+        assertNotNull(sheet.findViewById(R.id.seatCancel));
+        assertNotNull(sheet.findViewById(R.id.seatSave));
+        // 弹层背景与快捷胶囊都走主题属性，深色主题下跟着变
+        assertNotNull(themed.getDrawable(R.drawable.bg_sheet));
+        assertNotNull(themed.getDrawable(R.drawable.bg_chip_brand));
+        assertNotEquals(0, ThemeKit.attrColor(themed, R.attr.jx_card));
+        assertNotEquals(0, ThemeKit.attrColor(themed, R.attr.jx_brand_light));
+    }
+
+    @Test
+    public void seatExpireTimeRollsOverToTomorrowWhenPassed() {
+        Calendar now = at(2026, 12, 26, 21, 30);
+        // 今天 22:30 还没到 → 今天
+        Calendar later = MainActivity.seatExpireAt(22, 30, now);
+        assertEquals(26, later.get(Calendar.DAY_OF_MONTH));
+        assertEquals(22, later.get(Calendar.HOUR_OF_DAY));
+        assertEquals(30, later.get(Calendar.MINUTE));
+        // 今天 20:05 已过 → 按明天记录
+        Calendar passed = MainActivity.seatExpireAt(20, 5, now);
+        assertEquals(27, passed.get(Calendar.DAY_OF_MONTH));
+        assertEquals(20, passed.get(Calendar.HOUR_OF_DAY));
+        // 正好等于当前分钟也算已过，顺延到明天
+        Calendar equal = MainActivity.seatExpireAt(21, 30, now);
+        assertEquals(27, equal.get(Calendar.DAY_OF_MONTH));
+        // 跨年/跨月边界
+        Calendar newYearEve = at(2026, 12, 31, 23, 50);
+        Calendar nextYear = MainActivity.seatExpireAt(0, 10, newYearEve);
+        assertEquals(2027, nextYear.get(Calendar.YEAR));
+        assertEquals(1, nextYear.get(Calendar.DAY_OF_MONTH));
     }
 
     // ==================== 通知调度纯逻辑 ====================

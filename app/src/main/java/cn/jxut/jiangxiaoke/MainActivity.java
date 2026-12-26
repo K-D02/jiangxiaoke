@@ -1,6 +1,5 @@
 package cn.jxut.jiangxiaoke;
 
-import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -27,6 +26,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.ArrayAdapter;
@@ -825,49 +825,132 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    /** 选座位到期时间（默认一小时后）→ 再填座位位置 → 记到首页并排提醒 */
+    /**
+     * 选座位到期时间 → 填位置 → 记到首页并排提醒。
+     * 走应用内统一样式的底部弹层（双滚轮 + 快捷时间胶囊 + 位置输入），
+     * 不再弹系统时钟对话框和第二个系统样式输入框。
+     */
     private void pickSeatTime() {
+        final View sheet = LayoutInflater.from(this).inflate(R.layout.sheet_seat, null, false);
+        final BottomSheetDialog dialog = new BottomSheetDialog(this);
+        dialog.setContentView(sheet);
+
+        final NumberPicker hourPick = sheet.findViewById(R.id.seatHour);
+        final NumberPicker minutePick = sheet.findViewById(R.id.seatMinute);
+        final TextView when = sheet.findViewById(R.id.seatWhen);
+        final TextView summary = sheet.findViewById(R.id.seatSummary);
+        final EditText place = sheet.findViewById(R.id.seatPlace);
+        final LinearLayout presets = sheet.findViewById(R.id.seatPresets);
+
+        setupSeatPicker(hourPick, 0, 23);
+        setupSeatPicker(minutePick, 0, 59);
         Calendar def = Calendar.getInstance();
         def.add(Calendar.HOUR_OF_DAY, 1);
-        new TimePickerDialog(this, (view, hour, minute) -> {
-            Calendar expire = Calendar.getInstance();
-            expire.set(Calendar.HOUR_OF_DAY, hour);
-            expire.set(Calendar.MINUTE, minute);
-            expire.set(Calendar.SECOND, 0);
-            expire.set(Calendar.MILLISECOND, 0);
-            if (expire.getTimeInMillis() <= System.currentTimeMillis()) {
-                // 选了一个已经过去的时间点，按「明天这个时间」记录更符合直觉
-                expire.add(Calendar.DAY_OF_MONTH, 1);
-                toast("已按明天 " + String.format(Locale.CHINA, "%02d:%02d", hour, minute) + " 到期记录");
+        hourPick.setValue(def.get(Calendar.HOUR_OF_DAY));
+        minutePick.setValue(def.get(Calendar.MINUTE));
+
+        final Runnable refresh = () -> refreshSeatPreview(hourPick, minutePick, when, summary);
+        NumberPicker.OnValueChangeListener onChange = (p, oldVal, newVal) -> refresh.run();
+        hourPick.setOnValueChangedListener(onChange);
+        minutePick.setOnValueChangedListener(onChange);
+        refresh.run();
+
+        // 快捷胶囊：按当前时间往后推，点一下直接落到滚轮上
+        final int[] offsets = {30, 60, 120};
+        final String[] labels = {"30 分钟后", "1 小时后", "2 小时后"};
+        TypedValue ripple = new TypedValue();
+        boolean hasRipple = getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackgroundBorderless, ripple, true) && ripple.resourceId != 0;
+        for (int i = 0; i < offsets.length; i++) {
+            final int offset = offsets[i];
+            TextView chip = new TextView(this);
+            chip.setText(labels[i]);
+            chip.setTextSize(12);
+            chip.setTextColor(color(R.color.brand));
+            chip.setBackgroundResource(R.drawable.bg_chip_brand);
+            int hp = dp(12);
+            int vp = dp(7);
+            chip.setPadding(hp, vp, hp, vp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) {
+                lp.leftMargin = dp(8);
             }
-            askSeatPlace(expire.getTimeInMillis());
-        }, def.get(Calendar.HOUR_OF_DAY), def.get(Calendar.MINUTE), true).show();
+            chip.setLayoutParams(lp);
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            if (hasRipple) {
+                chip.setForeground(ContextCompat.getDrawable(this, ripple.resourceId));
+            }
+            chip.setOnClickListener(v -> {
+                Calendar c = Calendar.getInstance();
+                c.add(Calendar.MINUTE, offset);
+                hourPick.setValue(c.get(Calendar.HOUR_OF_DAY));
+                minutePick.setValue(c.get(Calendar.MINUTE));
+                // NumberPicker.setValue 不会回调 OnValueChangeListener，这里补一次刷新
+                refresh.run();
+            });
+            presets.addView(chip);
+        }
+
+        sheet.findViewById(R.id.seatSheetClose).setOnClickListener(v -> dialog.dismiss());
+        sheet.findViewById(R.id.seatCancel).setOnClickListener(v -> dialog.dismiss());
+        sheet.findViewById(R.id.seatSave).setOnClickListener(v -> {
+            Calendar expire = seatExpireAt(hourPick.getValue(), minutePick.getValue(), Calendar.getInstance());
+            SeatStore.add(this, place.getText().toString(), expire.getTimeInMillis());
+            NotifyScheduler.rescheduleAll(this);
+            refreshHome();
+            toast("已记录，到期前 15 分钟提醒");
+            dialog.dismiss();
+        });
+        dialog.show();
     }
 
-    private void askSeatPlace(final long expireAt) {
-        final EditText input = new EditText(this);
-        input.setHint("如：三楼自习区 A12（可留空）");
-        input.setSingleLine(true);
-        input.setTextSize(14);
-        input.setTextColor(color(R.color.text_primary));
-        input.setHintTextColor(color(R.color.text_hint));
-        FrameLayout wrap = new FrameLayout(this);
-        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
-        wrap.setPadding(pad, pad / 3, pad, 0);
-        wrap.addView(input, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+    private void setupSeatPicker(NumberPicker picker, int min, int max) {
+        picker.setMinValue(min);
+        picker.setMaxValue(max);
+        picker.setFormatter(v -> String.format(Locale.CHINA, "%02d", v));
+        picker.setWrapSelectorWheel(true);
+        // 不让滚轮里的数字框弹出键盘，统一用上下滑动选择
+        picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+    }
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("座位位置")
-                .setView(wrap)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("保存", (d, w) -> {
-                    SeatStore.add(this, input.getText().toString(), expireAt);
-                    NotifyScheduler.rescheduleAll(this);
-                    refreshHome();
-                    toast("已记录，到期前 15 分钟提醒");
-                })
-                .show();
+    /** 把「时:分」落成最近一个还没到的时刻：今天已过就按明天算 */
+    static Calendar seatExpireAt(int hour, int minute, Calendar now) {
+        Calendar expire = Calendar.getInstance();
+        expire.setTimeInMillis(now.getTimeInMillis());
+        expire.set(Calendar.HOUR_OF_DAY, hour);
+        expire.set(Calendar.MINUTE, minute);
+        expire.set(Calendar.SECOND, 0);
+        expire.set(Calendar.MILLISECOND, 0);
+        if (expire.getTimeInMillis() <= now.getTimeInMillis()) {
+            expire.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        return expire;
+    }
+
+    /** 滚轮一动就刷新「今天/明天 HH:mm 到期」和提醒时间预览 */
+    private void refreshSeatPreview(NumberPicker hourPick, NumberPicker minutePick,
+                                    TextView when, TextView summary) {
+        Calendar now = Calendar.getInstance();
+        Calendar expire = seatExpireAt(hourPick.getValue(), minutePick.getValue(), now);
+        String day = sameDay(expire, now) ? "今天" : "明天";
+        String hhmm = String.format(Locale.CHINA, "%02d:%02d",
+                expire.get(Calendar.HOUR_OF_DAY), expire.get(Calendar.MINUTE));
+        when.setText(day + " " + hhmm + " 到期");
+
+        long remindAt = expire.getTimeInMillis() - NotifyPrefs.SEAT_LEAD_MINUTES * 60000L;
+        if (remindAt <= now.getTimeInMillis()) {
+            summary.setText("距到期不足 15 分钟，保存后会立即提醒");
+        } else {
+            Calendar rc = Calendar.getInstance();
+            rc.setTimeInMillis(remindAt);
+            summary.setText(String.format(Locale.CHINA, "%s %02d:%02d 提醒你（到期前 %d 分钟）",
+                    sameDay(rc, now) ? "今天" : "明天",
+                    rc.get(Calendar.HOUR_OF_DAY), rc.get(Calendar.MINUTE),
+                    NotifyPrefs.SEAT_LEAD_MINUTES));
+        }
     }
 
     private View courseRow(Course c) {
