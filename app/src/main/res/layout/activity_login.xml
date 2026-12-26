@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/login_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/jx_text_primary"
             android:textSize="23sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:text="@string/login_subtitle"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/jx_text_secondary"
             android:textSize="13sp" />
 
         <!-- ===== 三种登录方式切换 ===== -->
@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/login_tab_account"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/jx_text_primary"
                     android:textSize="14sp" />
 
                 <View
@@ -71,7 +71,7 @@
                     android:layout_width="24dp"
                     android:layout_height="2dp"
                     android:layout_marginTop="7dp"
-                    android:background="@color/brand" />
+                    android:background="?attr/jx_brand" />
             </LinearLayout>
 
             <LinearLayout
@@ -89,7 +89,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/login_tab_sms"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/jx_text_secondary"
                     android:textSize="14sp" />
 
                 <View
@@ -97,7 +97,7 @@
                     android:layout_width="24dp"
                     android:layout_height="2dp"
                     android:layout_marginTop="7dp"
-                    android:background="@color/brand"
+                    android:background="?attr/jx_brand"
                     android:visibility="invisible" />
             </LinearLayout>
 
@@ -116,7 +116,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/login_tab_qr"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/jx_text_secondary"
                     android:textSize="14sp" />
 
                 <View
@@ -124,7 +124,7 @@
                     android:layout_width="24dp"
                     android:layout_height="2dp"
                     android:layout_marginTop="7dp"
-                    android:background="@color/brand"
+                    android:background="?attr/jx_brand"
                     android:visibility="invisible" />
             </LinearLayout>
         </LinearLayout>
@@ -132,7 +132,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/line" />
+            android:background="?attr/jx_line" />
 
         <!-- ===== 账号密码 ===== -->
         <LinearLayout
@@ -161,8 +161,8 @@
                 android:maxLines="1"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint"
+                android:textColor="?attr/jx_text_primary"
+                android:textColorHint="?attr/jx_text_hint"
                 android:textSize="15sp" />
 
             <TextView
@@ -183,8 +183,8 @@
                 android:maxLines="1"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint"
+                android:textColor="?attr/jx_text_primary"
+                android:textColorHint="?attr/jx_text_hint"
                 android:textSize="15sp" />
 
             <TextView
@@ -213,8 +213,8 @@
                     android:maxLines="1"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint"
+                    android:textColor="?attr/jx_text_primary"
+                    android:textColorHint="?attr/jx_text_hint"
                     android:textSize="15sp" />
 
                 <ImageView
@@ -232,11 +232,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="18dp"
-                android:backgroundTint="@color/brand"
+                android:backgroundTint="?attr/colorPrimary"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/login_button"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="15sp"
                 app:cornerRadius="14dp" />
         </LinearLayout>
@@ -270,8 +270,8 @@
                 android:maxLines="1"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint"
+                android:textColor="?attr/jx_text_primary"
+                android:textColorHint="?attr/jx_text_hint"
                 android:textSize="15sp" />
 
             <TextView
@@ -301,8 +301,8 @@
                     android:maxLines="1"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_hint"
+                    android:textColor="?attr/jx_text_primary"
+                    android:textColorHint="?attr/jx_text_hint"
                     android:textSize="15sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -310,16 +310,16 @@
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
                     android:layout_marginStart="10dp"
-                    android:backgroundTint="@color/card_soft"
+                    android:backgroundTint="?attr/jx_card_soft"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="96dp"
                     android:text="@string/login_send_code"
-                    android:textColor="@color/brand"
+                    android:textColor="?attr/jx_brand"
                     android:textSize="13sp"
                     android:textStyle="normal"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/line"
+                    app:strokeColor="?attr/jx_line"
                     app:strokeWidth="1dp" />
             </LinearLayout>
 
@@ -329,7 +329,7 @@
                 android:layout_marginTop="10dp"
                 android:lineSpacingExtra="2dp"
                 android:text="@string/login_sms_hint"
-                android:textColor="@color/text_hint"
+                android:textColor="?attr/jx_text_hint"
                 android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -337,11 +337,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="16dp"
-                android:backgroundTint="@color/brand"
+                android:backgroundTint="?attr/colorPrimary"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/login_button"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="15sp"
                 app:cornerRadius="14dp" />
         </LinearLayout>
@@ -365,7 +365,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/login_qr_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/jx_text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -391,7 +391,7 @@
                     android:gravity="center"
                     android:padding="20dp"
                     android:text="@string/login_qr_wait"
-                    android:textColor="@color/text_hint"
+                    android:textColor="?attr/jx_text_hint"
                     android:textSize="12sp" />
 
                 <ProgressBar
@@ -408,7 +408,7 @@
                 android:gravity="center"
                 android:lineSpacingExtra="3dp"
                 android:text="@string/login_qr_tip"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/jx_text_secondary"
                 android:textSize="12sp" />
 
             <LinearLayout
@@ -422,15 +422,15 @@
                     android:layout_width="0dp"
                     android:layout_height="44dp"
                     android:layout_weight="1"
-                    android:backgroundTint="@color/card_soft"
+                    android:backgroundTint="?attr/jx_card_soft"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="@string/login_qr_refresh"
-                    android:textColor="@color/brand"
+                    android:textColor="?attr/jx_brand"
                     android:textSize="13sp"
                     android:textStyle="normal"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/line"
+                    app:strokeColor="?attr/jx_line"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -439,15 +439,15 @@
                     android:layout_height="44dp"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:backgroundTint="@color/card_soft"
+                    android:backgroundTint="?attr/jx_card_soft"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="@string/login_qr_save"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/jx_text_secondary"
                     android:textSize="13sp"
                     android:textStyle="normal"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/line"
+                    app:strokeColor="?attr/jx_line"
                     app:strokeWidth="1dp" />
             </LinearLayout>
         </LinearLayout>
@@ -457,7 +457,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:textColor="@color/danger"
+            android:textColor="?attr/jx_danger"
             android:textSize="12sp"
             android:visibility="gone" />
 
@@ -470,7 +470,7 @@
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
             android:text="@string/login_web_fallback"
-            android:textColor="@color/brand"
+            android:textColor="?attr/jx_brand"
             android:textSize="12sp" />
 
         <TextView
@@ -479,7 +479,7 @@
             android:layout_marginTop="6dp"
             android:lineSpacingExtra="3dp"
             android:text="@string/disclaimer"
-            android:textColor="@color/text_hint"
+            android:textColor="?attr/jx_text_hint"
             android:textSize="11sp" />
 
         <!-- 手机号登录用：承载网页端登录页，用户看不见，只用来执行它自己的提交逻辑 -->

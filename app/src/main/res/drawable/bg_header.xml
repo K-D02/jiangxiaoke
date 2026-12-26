@@ -2,6 +2,6 @@
 <!-- 深色主卡：一片纯品牌蓝，不加渐变和高光 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/brand" />
+    <solid android:color="?attr/jx_header" />
     <corners android:radius="18dp" />
 </shape>

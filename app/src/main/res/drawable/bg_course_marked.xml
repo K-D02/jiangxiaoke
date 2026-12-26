@@ -2,11 +2,11 @@
 <!-- 手动添加 / 截图导入的课：虚线框，一眼看出不是教务同步来的 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#FFFDFDFE" />
+    <solid android:color="?attr/jx_card" />
     <corners android:radius="8dp" />
     <stroke
         android:width="1dp"
-        android:color="#FFB9C2D4"
+        android:color="?attr/jx_border"
         android:dashGap="3dp"
         android:dashWidth="4dp" />
 </shape>

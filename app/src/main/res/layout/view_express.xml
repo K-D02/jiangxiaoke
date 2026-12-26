@@ -27,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="快递服务"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/jx_text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
                 android:text="绑定手机号"
-                android:textColor="@color/brand"
+                android:textColor="?attr/jx_brand"
                 android:textSize="12sp" />
 
             <TextView
@@ -59,7 +59,7 @@
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
                 android:text="身份码"
-                android:textColor="@color/brand"
+                android:textColor="?attr/jx_brand"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -83,8 +83,8 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint"
+                android:textColor="?attr/jx_text_primary"
+                android:textColorHint="?attr/jx_text_hint"
                 android:textSize="14sp" />
 
             <ImageButton
@@ -95,7 +95,7 @@
                 android:contentDescription="查询"
                 android:padding="9dp"
                 android:src="@drawable/ic_search"
-                android:tint="@color/brand" />
+                android:tint="?attr/jx_brand" />
         </LinearLayout>
 
         <LinearLayout
@@ -111,7 +111,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="自动识别快递公司"
-                android:textColor="@color/text_hint"
+                android:textColor="?attr/jx_text_hint"
                 android:textSize="12sp" />
 
             <TextView
@@ -124,7 +124,7 @@
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
                 android:text="选择公司"
-                android:textColor="@color/brand"
+                android:textColor="?attr/jx_brand"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>

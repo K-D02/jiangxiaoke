@@ -25,7 +25,7 @@
             android:contentDescription="返回"
             android:padding="12dp"
             android:src="@drawable/ic_back"
-            android:tint="@color/text_primary" />
+            android:tint="?attr/jx_text_primary" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -38,7 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="校园服务"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/jx_text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -47,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="门户接口已接管，免登录再点"
-                android:textColor="@color/text_hint"
+                android:textColor="?attr/jx_text_hint"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -59,7 +59,7 @@
             android:contentDescription="刷新"
             android:padding="10dp"
             android:src="@drawable/ic_refresh"
-            android:tint="@color/text_secondary" />
+            android:tint="?attr/jx_text_secondary" />
     </LinearLayout>
 
     <View

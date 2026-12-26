@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Locale;
 
 import cn.jxut.jiangxiaoke.Power;
+import cn.jxut.jiangxiaoke.R;
+import cn.jxut.jiangxiaoke.ThemeKit;
 
 /** 电费余额趋势折线图 */
 public class ChartView extends View {
@@ -29,10 +31,20 @@ public class ChartView extends View {
         this(context, null);
     }
 
+    // 随主题解析的配色：深色主题下折线、数值和网格线都保持清晰
+    private final int cBrand;
+    private final int cLabel;
+    private final int cCard;
+    private final int cGrid;
+
     public ChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
+        cBrand = ThemeKit.color(context, R.color.brand);
+        cLabel = ThemeKit.color(context, R.color.text_secondary);
+        cCard = ThemeKit.color(context, R.color.card);
+        cGrid = ThemeKit.color(context, R.color.line);
         text.setTextSize(9.5f * getResources().getDisplayMetrics().density);
-        text.setColor(0xFF98A2B3);
+        text.setColor(ThemeKit.color(context, R.color.text_hint));
     }
 
     public void setData(List<Power.Rec> recs) {
@@ -91,7 +103,7 @@ public class ChartView extends View {
         long span = Math.max(1, tMax - tMin);
 
         // 参考线
-        paint.setColor(0x66EDF0F6);
+        paint.setColor((cGrid & 0x00FFFFFF) | 0x66000000);
         paint.setStrokeWidth(Math.max(1f, d * 0.8f));
         for (int i = 0; i <= 2; i++) {
             float y = padT + plotH * i / 2f;
@@ -122,13 +134,13 @@ public class ChartView extends View {
         area.close();
 
         paint.setShader(new LinearGradient(0, padT, 0, padT + plotH,
-                0x332E7BD6, 0x002E7BD6, Shader.TileMode.CLAMP));
+                (cBrand & 0x00FFFFFF) | 0x33000000, cBrand & 0x00FFFFFF, Shader.TileMode.CLAMP));
         paint.setStyle(Paint.Style.FILL);
         c.drawPath(area, paint);
         paint.setShader(null);
 
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(0xFF2757C4);
+        paint.setColor(cBrand);
         paint.setStrokeWidth(2 * d);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
@@ -138,9 +150,9 @@ public class ChartView extends View {
         // 最后一个点
         Power.Rec last = data.get(data.size() - 1);
         float ly = padT + plotH * (1f - (float) ((last.v - min) / (max - min)));
-        paint.setColor(Color.WHITE);
+        paint.setColor(cCard);
         c.drawCircle(lastX, ly, 4 * d, paint);
-        paint.setColor(0xFF2757C4);
+        paint.setColor(cBrand);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(2 * d);
         c.drawCircle(lastX, ly, 4 * d, paint);
@@ -154,7 +166,7 @@ public class ChartView extends View {
         c.drawText(f.format(new Date(tMax)), w - padR, h - 4 * d, text);
 
         text.setTextAlign(Paint.Align.RIGHT);
-        paint.setColor(0xFF1B3E8F);
+        paint.setColor(cLabel);
         paint.setTextSize(10 * d);
         paint.setTextAlign(Paint.Align.RIGHT);
         c.drawText(String.format(Locale.CHINA, "%.2f", last.v) + " 元", w - padR, ly - 7 * d, paint);

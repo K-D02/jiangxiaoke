@@ -31,7 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /** 校内页面容器：Cookie 与原生网络层双向共享，门户登录后自动认领为原生登录态 */
-public class WebActivity extends AppCompatActivity {
+public class WebActivity extends BaseActivity {
 
     private static final String TAG = "JXK";
 

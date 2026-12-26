@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cn.jxut.jiangxiaoke.Course;
+import cn.jxut.jiangxiaoke.R;
+import cn.jxut.jiangxiaoke.ThemeKit;
 import cn.jxut.jiangxiaoke.Timetable;
 
 /** 自绘周课表网格 */
@@ -34,23 +36,23 @@ public class TimetableView extends View {
 
     private static final int SECTIONS = 12;
 
-    /** 与 colors.xml 里的 course_N_fill / course_N_bar 对应 */
-    // 半透明填充：让课表格子后面的光斑隐约透出来，保持玻璃质地
-    private static final int[] FILL = {
-            0xD9E4EDFE, 0xD9FCE7DC, 0xD9FBF1D9, 0xD9E0F3EB, 0xD9EBE7FB, 0xD9DFF0F6
-    };
-    private static final int[] BAR = {
-            0xFF3563CE, 0xFFDD6B3C, 0xFFCF9A24, 0xFF19956B, 0xFF6F5AC8, 0xFF1B8AA0
-    };
     private static final String[] DAY_NAMES = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
 
-    private static final int C_BRAND = 0xFF2757C4;
-    private static final int C_BRAND_SOFT = 0xFFE8EFFD;
-    private static final int C_TITLE = 0xFF101828;
-    private static final int C_SUB = 0xFF475467;
-    private static final int C_HINT = 0xFF98A2B3;
-    private static final int C_LINE = 0x8CF1F4F9;
-    private static final int C_PAPER = 0xB8FFFFFF;
+    // 配色随主题走：构造时从 ThemeKit 解析，不再写死浅色值
+    private final int[] FILL = new int[6];
+    private final int[] BAR = new int[6];
+    private int C_BRAND;
+    private int C_BRAND_SOFT;
+    private int C_TITLE;
+    private int C_SUB;
+    private int C_HINT;
+    private int C_LINE;
+    private int C_PAPER;
+
+    /** 给颜色叠上透明度：0x00RRGGBB + alpha */
+    private static int withAlpha(int color, int alpha) {
+        return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
+    }
 
     private final List<Course> courses = new ArrayList<>();
     private final List<RectF> hitRects = new ArrayList<>();
@@ -85,6 +87,24 @@ public class TimetableView extends View {
         gutter = 26 * d;
         headerH = 52 * d;
         rowH = 58 * d;
+
+        C_BRAND = ThemeKit.color(context, R.color.brand);
+        C_BRAND_SOFT = ThemeKit.color(context, R.color.brand_light);
+        C_TITLE = ThemeKit.color(context, R.color.text_primary);
+        C_SUB = ThemeKit.color(context, R.color.text_secondary);
+        C_HINT = ThemeKit.color(context, R.color.text_hint);
+        // 网格线比正文更轻，取线色再叠一层透明度；纸面用卡片色半透明，深色主题下也成立
+        C_LINE = withAlpha(ThemeKit.color(context, R.color.line), 0x8C);
+        C_PAPER = withAlpha(ThemeKit.color(context, R.color.card), 0xB8);
+        int[] fills = {R.color.course_0_fill, R.color.course_1_fill, R.color.course_2_fill,
+                R.color.course_3_fill, R.color.course_4_fill, R.color.course_5_fill};
+        int[] bars = {R.color.course_0_bar, R.color.course_1_bar, R.color.course_2_bar,
+                R.color.course_3_bar, R.color.course_4_bar, R.color.course_5_bar};
+        for (int i = 0; i < 6; i++) {
+            // 半透明填充：让课表格子后面的光斑隐约透出来，保持玻璃质地
+            FILL[i] = withAlpha(ThemeKit.color(context, fills[i]), 0xD9);
+            BAR[i] = ThemeKit.color(context, bars[i]);
+        }
 
         gridLine.setColor(C_LINE);
         gridLine.setStrokeWidth(Math.max(1f, d * 0.8f));

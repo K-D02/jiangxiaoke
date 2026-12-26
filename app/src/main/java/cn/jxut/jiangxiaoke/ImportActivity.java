@@ -38,7 +38,7 @@ import java.util.Set;
  * 课表截图导入：选图 → 离线识别 → 列出结果逐条核对 → 追加进课表。
  * 导入的课标记为「图片识别」来源，之后教务同步不会覆盖。
  */
-public class ImportActivity extends AppCompatActivity {
+public class ImportActivity extends BaseActivity {
 
     public static final String EXTRA_IMPORTED = "imported";
 
@@ -420,7 +420,7 @@ public class ImportActivity extends AppCompatActivity {
     }
 
     private int color(int id) {
-        return ContextCompat.getColor(this, id);
+        return ThemeKit.color(this, id);
     }
 
     private int dp(float v) {

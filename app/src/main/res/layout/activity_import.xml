@@ -26,7 +26,7 @@
             android:contentDescription="返回"
             android:padding="12dp"
             android:src="@drawable/ic_back"
-            android:tint="@color/text_primary" />
+            android:tint="?attr/jx_text_primary" />
 
         <TextView
             android:layout_width="0dp"
@@ -34,7 +34,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="从课表截图导入"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/jx_text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -68,7 +68,7 @@
                 android:lineSpacingExtra="3dp"
                 android:padding="16dp"
                 android:text="选一张教务系统或超星、课程表的截图，自动认出课程名、老师、教室、星期和节次。识别结果会先列出来让你核对，确认后再加进课表——加进去的课不会被下次教务同步覆盖。"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/jx_text_secondary"
                 android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -76,11 +76,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="14dp"
-                android:backgroundTint="@color/brand"
+                android:backgroundTint="?attr/colorPrimary"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="选择图片"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="15sp"
                 app:cornerRadius="14dp" />
 
@@ -103,7 +103,7 @@
                 android:layout_marginTop="14dp"
                 android:lineSpacingExtra="2dp"
                 android:text=""
-                android:textColor="@color/text_hint"
+                android:textColor="?attr/jx_text_hint"
                 android:textSize="12sp"
                 android:visibility="gone" />
 
@@ -132,14 +132,14 @@
                     android:layout_height="26dp"
                     android:contentDescription="占位"
                     android:src="@drawable/ic_image"
-                    android:tint="@color/text_hint" />
+                    android:tint="?attr/jx_text_hint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="还没有选图片"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/jx_text_secondary"
                     android:textSize="13sp" />
 
                 <TextView
@@ -149,7 +149,7 @@
                     android:gravity="center"
                     android:lineSpacingExtra="3dp"
                     android:text="识别结果会逐条列在这里，课名、老师、教室、星期和节次都能改"
-                    android:textColor="@color/text_hint"
+                    android:textColor="?attr/jx_text_hint"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -169,12 +169,12 @@
             android:id="@+id/importSave"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:backgroundTint="@color/brand"
+            android:backgroundTint="?attr/colorPrimary"
             android:enabled="false"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="导入到课表"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:textSize="15sp"
             app:cornerRadius="14dp" />
     </LinearLayout>

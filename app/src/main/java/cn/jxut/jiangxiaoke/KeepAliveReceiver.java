@@ -23,6 +23,13 @@ public class KeepAliveReceiver extends BroadcastReceiver {
             KeepAlive.schedule(context);
             // 小组件的零点刷新闹钟同样会被清掉，顺手补排
             WidgetTick.schedule(context);
+            // 课前/今日课程/图书馆座位的提醒闹钟一并恢复
+            NotifyScheduler.rescheduleAll(context);
+        }
+        // 用户改了系统时间/时区：按新的本地时间重排提醒
+        if (Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            NotifyScheduler.rescheduleAll(context);
         }
         // 解锁时也补一次续期：部分 ROM 会把后台闹钟拖死，靠用户拿起手机这一下兜底
         if (Intent.ACTION_USER_PRESENT.equals(action)

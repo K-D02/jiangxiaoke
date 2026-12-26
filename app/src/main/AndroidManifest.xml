@@ -7,6 +7,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 申请电池优化白名单：被系统冻结时闹钟不跑，会话就续不上 -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 通知提醒：Android 13+ 需运行时权限；灵动岛胶囊用悬浮窗；准点提醒用精确闹钟（不可用自动退化） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <!-- 身份码跳转要在 Android 11+ 上判断平台 App 是否已安装、能否接收对应 scheme，
          不声明 queries 时包可见性受限，查询会一律返回「未安装」 -->
@@ -77,6 +81,11 @@
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- 后台续期：定时探一次门户，把滑动过期的时间往后推 -->
         <!-- 保持登录：闹钟 + 解锁补一次续期。USER_PRESENT 是系统豁免的隐式广播，静态注册可收 -->
         <receiver
@@ -86,8 +95,15 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.USER_PRESENT" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- 提醒闹钟落点：发通知、记账本、排下一次 -->
+        <receiver
+            android:name=".NotifyReceiver"
+            android:exported="false" />
 
         <!-- 拍照上传附件：相机 App 拿不到我们 cache 目录的 file:// 路径，
              必须换成 FileProvider 的 content:// 再带授权给它 -->

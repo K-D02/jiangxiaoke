@@ -1,31 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:fitsSystemWindows="true"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainRoot"
+    android:fitsSystemWindows="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_app"
-    android:orientation="vertical">
+    android:background="@drawable/bg_app">
 
+    <!-- 内容铺满整屏，底部由各页滚动容器留出约 92dp，
+         让悬浮导航后面透出内容，玻璃才有"浮在页面上"的层次 -->
     <FrameLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent" />
 
-    <!-- 底部导航：白底 + 上沿细线，贴住底边，不做悬浮 -->
+    <!-- 底部导航：悬浮圆角玻璃胶囊，左右留边、离底有间距 -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/nav"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:background="@drawable/bg_nav_s"
-        android:elevation="0dp"
+        android:layout_height="66dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_nav_glass"
+        android:clipToOutline="true"
+        android:elevation="12dp"
+        android:outlineProvider="background"
+        app:itemActiveIndicatorStyle="@style/Widget.Jx.NavIndicator"
         app:itemIconSize="23dp"
         app:itemIconTint="@color/nav_item"
-        app:itemPaddingBottom="6dp"
-        app:itemPaddingTop="7dp"
+        app:itemPaddingBottom="8dp"
+        app:itemPaddingTop="8dp"
         app:itemRippleColor="@null"
         app:itemTextColor="@color/nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/main_nav" />
-</LinearLayout>
+</FrameLayout>

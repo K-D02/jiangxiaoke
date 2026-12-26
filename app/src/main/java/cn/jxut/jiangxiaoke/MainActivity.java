@@ -18,6 +18,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -49,7 +50,7 @@ import cn.jxut.jiangxiaoke.widget.ChartView;
 import cn.jxut.jiangxiaoke.widget.Code128View;
 import cn.jxut.jiangxiaoke.widget.TimetableView;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
 
     /** 其他页面可以指定打开后落在哪个 tab（例如校园服务里的「我的课表」回到原生课表） */
     public static final String EXTRA_TAB = "extra_tab";
@@ -118,8 +119,13 @@ public class MainActivity extends AppCompatActivity {
             showTab(item.getItemId());
             return true;
         });
-        nav.setSelectedItemId(R.id.tab_home);
+        // 重建（换主题、切深色等）时回到原来的页签，不要每次都弹回首页
+        int restoreTab = savedInstanceState != null
+                ? savedInstanceState.getInt(STATE_TAB, R.id.tab_home) : R.id.tab_home;
+        nav.setSelectedItemId(restoreTab);
         handleTabIntent(getIntent());
+        // 通知/小组件入口：把悬浮导航下的留白与课表提醒调度一起接上
+        NotifyScheduler.onAppOpen(this);
         // 后台续期闹钟：装一次就够，重复调用只是覆盖同一个 PendingIntent
         KeepAlive.schedule(this);
         // 有些桌面在添加微件时不会主动发 UPDATE，进 App 时兜底推一次
@@ -199,6 +205,9 @@ public class MainActivity extends AppCompatActivity {
             Log.i("JXK", "validate: session not recovered, keep login flag; known="
                     + p.known + " url=" + p.url);
             Jxut.logoutSoft();
+            if (p.known) {
+                NotifyHelper.notifyLoginExpired(getApplicationContext());
+            }
             runOnUiThread(() -> showTab(nav.getSelectedItemId()));
             if (AutoLogin.allowed()) {
                 silentRelogin();
@@ -230,6 +239,7 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 // 关键：这里再也不能 logoutSoft 摘标志了，保活链要留着
                 Jxut.logoutSoft();
+                NotifyHelper.notifyLoginExpired(getApplicationContext());
                 showTab(nav.getSelectedItemId());
             }
         }));
@@ -264,6 +274,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 // 续期没成功，别继续装作没事：把状态刷成「已过期」，让用户一眼看到
                 // 并有一条可点的恢复路径，而不是用着用着突然被弹到登录页。
+                NotifyHelper.notifyLoginExpired(getApplicationContext());
                 showTab(nav.getSelectedItemId());
             });
         }, "keepalive").start();
@@ -363,6 +374,7 @@ public class MainActivity extends AppCompatActivity {
         if (id == R.id.tab_schedule) {
             if (scheduleView == null) {
                 scheduleView = LayoutInflater.from(this).inflate(R.layout.view_schedule, content, false);
+                applyFloatingNavInset(scheduleView);
                 bindSchedule(scheduleView);
             }
             target = scheduleView;
@@ -372,6 +384,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (id == R.id.tab_power) {
             if (powerView == null) {
                 powerView = LayoutInflater.from(this).inflate(R.layout.view_power, content, false);
+                applyFloatingNavInset(powerView);
                 bindPower(powerView);
             }
             target = powerView;
@@ -379,6 +392,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (id == R.id.tab_express) {
             if (expressView == null) {
                 expressView = LayoutInflater.from(this).inflate(R.layout.view_express, content, false);
+                applyFloatingNavInset(expressView);
                 bindExpress(expressView);
             }
             target = expressView;
@@ -386,6 +400,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (id == R.id.tab_profile) {
             if (profileView == null) {
                 profileView = LayoutInflater.from(this).inflate(R.layout.view_profile, content, false);
+                applyFloatingNavInset(profileView);
                 bindProfile(profileView);
             }
             target = profileView;
@@ -393,14 +408,69 @@ public class MainActivity extends AppCompatActivity {
         } else {
             if (homeView == null) {
                 homeView = LayoutInflater.from(this).inflate(R.layout.view_home, content, false);
+                applyFloatingNavInset(homeView);
                 bindHome(homeView);
             }
             target = homeView;
             refreshHome();
         }
+        boolean switching = content.getChildCount() > 0 && content.getChildAt(0) != target;
         content.removeAllViews();
         content.addView(target, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (switching) {
+            // 悬浮导航切页：内容轻微上浮淡入，像在玻璃岛后面换了一层
+            target.setAlpha(0f);
+            target.setTranslationY(dp(10));
+            target.animate().alpha(1f).translationY(0f)
+                    .setDuration(190).setInterpolator(new DecelerateInterpolator()).start();
+        } else {
+            target.setAlpha(1f);
+            target.setTranslationY(0f);
+        }
+    }
+
+    private static final String STATE_TAB = "jx_selected_tab";
+    /** 悬浮导航（66dp 高 + 14dp 底距 + 阴影）覆盖的高度，滚动内容底部要留出来 */
+    private static final int FLOATING_NAV_INSET_DP = 92;
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (nav != null) {
+            outState.putInt(STATE_TAB, nav.getSelectedItemId());
+        }
+    }
+
+    /**
+     * 悬浮导航浮在内容之上，滚动容器底部得补一段留白，
+     * 否则最后一行会被玻璃盖住、也能透出内容做毛玻璃的观感。
+     */
+    private void applyFloatingNavInset(View root) {
+        int extra = dp(FLOATING_NAV_INSET_DP);
+        ScrollView scroll = findScrollView(root);
+        View padTarget = scroll != null ? scroll : root;
+        padTarget.setPadding(padTarget.getPaddingLeft(), padTarget.getPaddingTop(),
+                padTarget.getPaddingRight(), padTarget.getPaddingBottom() + extra);
+        if (scroll != null) {
+            scroll.setClipToPadding(false);
+        }
+    }
+
+    private ScrollView findScrollView(View v) {
+        if (v instanceof ScrollView) {
+            return (ScrollView) v;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                ScrollView s = findScrollView(g.getChildAt(i));
+                if (s != null) {
+                    return s;
+                }
+            }
+        }
+        return null;
     }
 
     // ================= 首页 =================
@@ -1488,6 +1558,7 @@ public class MainActivity extends AppCompatActivity {
                     try {
                         double v = Double.parseDouble(input.getText().toString().trim());
                         Power.add(v);
+                        NotifyHelper.notifyLowPower(getApplicationContext(), v);
                         refreshPower();
                         refreshHome();
                         toast("已记录余额");
@@ -2178,6 +2249,8 @@ public class MainActivity extends AppCompatActivity {
         copy.setText("复制码值");
         copy.setAllCaps(false);
         copy.setTextSize(13);
+        // 白底弹窗固定用深蓝字，避免深色主题下描边按钮变成浅蓝看不清
+        copy.setTextColor(0xFF2757C4);
         copy.setOnClickListener(x -> {
             android.text.ClipboardManager cm =
                     (android.text.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
@@ -2352,7 +2425,7 @@ public class MainActivity extends AppCompatActivity {
             dot.setBackgroundColor(newest ? color(R.color.brand) : color(R.color.border));
             if (android.os.Build.VERSION.SDK_INT >= 21) {
                 dot.setBackground(ContextCompat.getDrawable(this, R.drawable.bg_dot));
-                dot.getBackground().setTint(newest ? color(R.color.brand) : 0xFFB9C2D0);
+                dot.getBackground().setTint(newest ? color(R.color.brand) : color(R.color.text_hint));
             }
             rail.addView(dot);
 
@@ -2568,6 +2641,8 @@ public class MainActivity extends AppCompatActivity {
             toast("QQ群 " + FEEDBACK_QQ + " 已复制，去 QQ 搜索加入");
         });
         v.findViewById(R.id.btnBackground).setOnClickListener(x -> showBackgroundHelp());
+        v.findViewById(R.id.rowTheme).setOnClickListener(x -> openSettings());
+        v.findViewById(R.id.rowNotify).setOnClickListener(x -> openSettings());
         v.findViewById(R.id.btnClear).setOnClickListener(x ->
                 new MaterialAlertDialogBuilder(this)
                         .setTitle("清除本地数据")
@@ -2642,11 +2717,37 @@ public class MainActivity extends AppCompatActivity {
                     ? "过期时打开「微信扫码」，扫一下点「确认授权」即可"
                     : "点这里打开「微信扫码」授权登录，无需每次刷脸");
         }
+        TextView themeSub = profileView.findViewById(R.id.themeSub);
+        if (themeSub != null) {
+            themeSub.setText("当前：" + ThemeKit.spec(ThemeKit.current(this)).name
+                    + " · 共 " + ThemeKit.specs().length + " 套配色");
+        }
+        TextView notifySub = profileView.findViewById(R.id.notifySub);
+        if (notifySub != null) {
+            int n = 0;
+            if (NotifyPrefs.isClassEnabled(this)) n++;
+            if (NotifyPrefs.isDailyEnabled(this)) n++;
+            if (NotifyPrefs.isInfoEnabled(this)) n++;
+            if (NotifyPrefs.isSeatEnabled(this)) n++;
+            String s = "已开启 " + n + " 类提醒";
+            if (NotifyPrefs.isIslandEnabled(this) && IslandOverlay.canShow(this)) {
+                s += " · 灵动岛开";
+            }
+            int seats = SeatStore.pendingCount(this, System.currentTimeMillis());
+            if (seats > 0) {
+                s += " · 座位 " + seats + " 个";
+            }
+            notifySub.setText(s);
+        }
         TextView ver = profileView.findViewById(R.id.aboutVersion);
         ver.setText("v" + versionName());
     }
 
     // ================= 通用 =================
+
+    private void openSettings() {
+        startActivity(new Intent(this, SettingsActivity.class));
+    }
 
     private void openWeb(String url, String title) {
         openWeb(url, title, null);
@@ -2884,7 +2985,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int color(int res) {
-        return ContextCompat.getColor(this, res);
+        return ThemeKit.color(this, res);
     }
 
     private int dp(float v) {

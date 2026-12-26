@@ -93,7 +93,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="保持登录"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/jx_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -103,7 +103,7 @@
                         android:layout_marginTop="3dp"
                         android:lineSpacingExtra="2dp"
                         android:text="会话过期后自动续期，用系统密钥库加密保存"
-                        android:textColor="@color/text_hint"
+                        android:textColor="?attr/jx_text_hint"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -117,7 +117,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/divider" />
+                android:background="?attr/jx_divider" />
 
             <!-- 后台被系统冻结时无法续期，回来就会掉登录：给一条直通系统设置的入口 -->
             <LinearLayout
@@ -143,7 +143,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="后台保活"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/jx_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -153,7 +153,7 @@
                         android:layout_marginTop="3dp"
                         android:lineSpacingExtra="2dp"
                         android:text="允许后台运行与自启动，避免被系统冻结后掉登录"
-                        android:textColor="@color/text_hint"
+                        android:textColor="?attr/jx_text_hint"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -161,7 +161,109 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/divider" />
+                android:background="?attr/jx_divider" />
+
+            <!-- 多主题配色：点开选择偏好的配色，立即生效 -->
+            <LinearLayout
+                android:id="@+id/rowTheme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="58dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="主题外观"
+                        android:textColor="?attr/jx_text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/themeSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="晴空蓝 / 森野绿 / 落日橙 / 樱花粉 / 深海青 / 曜石黑"
+                        android:textColor="?attr/jx_text_hint"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="切换主题"
+                    android:src="@drawable/ic_arrow_right"
+                    android:tint="?attr/jx_text_hint" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/jx_divider" />
+
+            <!-- 通知提醒：课前 30 分钟、今日课程锁屏、信息通知、图书馆座位、灵动岛 -->
+            <LinearLayout
+                android:id="@+id/rowNotify"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="58dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="通知与提醒"
+                        android:textColor="?attr/jx_text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/notifySub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="课前 30 分钟 · 今日课程锁屏 · 图书馆座位到期 · 灵动岛"
+                        android:textColor="?attr/jx_text_hint"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="通知与提醒设置"
+                    android:src="@drawable/ic_arrow_right"
+                    android:tint="?attr/jx_text_hint" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/jx_divider" />
 
             <!-- 扫码/短信登录的用户：学校新规下密码登录要扫码+人脸，这里改为直达微信扫码授权 -->
             <LinearLayout
@@ -188,7 +290,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="微信扫码授权登录"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/jx_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -198,7 +300,7 @@
                         android:layout_marginTop="3dp"
                         android:lineSpacingExtra="2dp"
                         android:text="「江科」公众号已绑定并完成实人认证后，扫码点确认即可登录"
-                        android:textColor="@color/text_hint"
+                        android:textColor="?attr/jx_text_hint"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -207,14 +309,14 @@
                     android:layout_height="16dp"
                     android:contentDescription="微信扫码授权登录"
                     android:src="@drawable/ic_arrow_right"
-                    android:tint="@color/text_hint" />
+                    android:tint="?attr/jx_text_hint" />
             </LinearLayout>
 
             <View
                 android:id="@+id/bindPwdDivider"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/divider"
+                android:background="?attr/jx_divider"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -232,7 +334,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="校园账号登录"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/jx_text_primary"
                     android:textSize="14sp" />
 
                 <ImageView
@@ -240,13 +342,13 @@
                     android:layout_height="18dp"
                     android:contentDescription="进入"
                     android:src="@drawable/ic_arrow_right"
-                    android:tint="@color/text_hint" />
+                    android:tint="?attr/jx_text_hint" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/divider" />
+                android:background="?attr/jx_divider" />
 
             <LinearLayout
                 android:id="@+id/btnLogout"
@@ -263,7 +365,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="退出登录"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/jx_text_primary"
                     android:textSize="14sp" />
 
                 <ImageView
@@ -271,13 +373,13 @@
                     android:layout_height="18dp"
                     android:contentDescription="进入"
                     android:src="@drawable/ic_arrow_right"
-                    android:tint="@color/text_hint" />
+                    android:tint="?attr/jx_text_hint" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/divider" />
+                android:background="?attr/jx_divider" />
 
             <LinearLayout
                 android:id="@+id/btnClear"
@@ -294,7 +396,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="清除本地数据"
-                    android:textColor="@color/danger"
+                    android:textColor="?attr/jx_danger"
                     android:textSize="14sp" />
 
                 <ImageView
@@ -302,7 +404,7 @@
                     android:layout_height="18dp"
                     android:contentDescription="进入"
                     android:src="@drawable/ic_arrow_right"
-                    android:tint="@color/text_hint" />
+                    android:tint="?attr/jx_text_hint" />
             </LinearLayout>
         </LinearLayout>
 
@@ -339,7 +441,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Bug 反馈"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/jx_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
@@ -349,7 +451,7 @@
                         android:layout_marginTop="3dp"
                         android:lineSpacingExtra="2dp"
                         android:text="QQ群 1121717044 · 点击复制群号，问题与建议都欢迎"
-                        android:textColor="@color/text_hint"
+                        android:textColor="?attr/jx_text_hint"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -358,7 +460,7 @@
                     android:layout_height="18dp"
                     android:contentDescription="复制群号"
                     android:src="@drawable/ic_arrow_right"
-                    android:tint="@color/text_hint" />
+                    android:tint="?attr/jx_text_hint" />
             </LinearLayout>
         </LinearLayout>
 
@@ -374,7 +476,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="数据来源"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/jx_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -384,7 +486,7 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="· 课表：从学校教务系统原生抓取并解析，一次同步即得整学期课程（含周次、教师、教室），不经过网页渲染\n· 快递：快递100 公开查询接口，只提交单号，不携带任何校园凭据\n· 电费：学校由微信小程序「华勤微金」收取，无对外接口，本应用只做本地记账\n· 课表缓存与电费记录只保存在本机，退出登录后仍可查看"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/jx_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -407,7 +509,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="关于江小科"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/jx_text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -416,7 +518,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="v1.0.0"
-                    android:textColor="@color/text_hint"
+                    android:textColor="?attr/jx_text_hint"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -426,7 +528,7 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="4dp"
                 android:text="本应用为在校学生自制的第三方校园助手，与学校官方无关。登录使用学校统一身份认证，账号密码仅在本机用于换取登录凭据，不会上传至任何第三方服务器。开启「保持登录」时，密码用系统密钥库（AndroidKeyStore）加密保存在本机，仅用于会话过期后自动续期，可随时关闭并删除。请勿将账号借予他人使用。"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/jx_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -437,7 +539,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="江小科 · 江西科技学院校园助手\n课表与余额只存在这台手机上，换机需重新登录"
-            android:textColor="@color/text_hint"
+            android:textColor="?attr/jx_text_hint"
             android:textSize="11sp" />
 
     </LinearLayout>

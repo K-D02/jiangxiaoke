@@ -1,50 +1,502 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 晴空蓝（Theme.JiangXiaoKe） -->
     <style name="Theme.JiangXiaoKe" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/brand</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/brand_light</item>
-        <item name="colorOnPrimaryContainer">@color/brand_dark</item>
-        <item name="colorSecondary">@color/brand_mid</item>
-        <item name="colorSecondaryContainer">@color/brand_light</item>
-        <item name="colorOnSecondaryContainer">@color/brand_dark</item>
-        <item name="colorSurface">@color/card</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorOutline">@color/line</item>
-        <!-- 关掉 Material3 的色料叠加，否则弹窗会被主色染成淡紫 -->
+        <item name="colorPrimary">#FF2757C4</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFE8EFFD</item>
+        <item name="colorOnPrimaryContainer">#FF1B3E8F</item>
+        <item name="colorSecondary">#FF3B6BE0</item>
+        <item name="colorSecondaryContainer">#FFE8EFFD</item>
+        <item name="colorOnSecondaryContainer">#FF1B3E8F</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF101828</item>
+        <item name="colorOutline">#FFEBEDF2</item>
         <item name="elevationOverlayEnabled">false</item>
-        <!-- M3 的容器色阶默认来自一套偏紫的基线调色板，这里全部按白卡对齐 -->
-        <item name="colorSurfaceBright">@color/card</item>
-        <item name="colorSurfaceDim">@color/card</item>
-        <item name="colorSurfaceContainerLowest">@color/card</item>
-        <item name="colorSurfaceContainerLow">@color/card_soft</item>
-        <item name="colorSurfaceContainer">@color/card</item>
-        <item name="colorSurfaceContainerHigh">@color/card</item>
-        <item name="colorSurfaceContainerHighest">@color/card_soft</item>
-        <item name="colorSurfaceInverse">@color/text_primary</item>
-        <item name="colorOnSurfaceInverse">@color/card</item>
-        <item name="android:colorBackground">@color/page</item>
-        <item name="android:statusBarColor">@color/page</item>
-        <item name="android:navigationBarColor">@color/card</item>
+        <item name="colorSurfaceBright">#FFFFFFFF</item>
+        <item name="colorSurfaceDim">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFAFBFC</item>
+        <item name="colorSurfaceContainer">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#FFFAFBFC</item>
+        <item name="colorSurfaceInverse">#FF101828</item>
+        <item name="colorOnSurfaceInverse">#FFFFFFFF</item>
+        <item name="android:colorBackground">#FFF6F7F9</item>
+        <item name="android:statusBarColor">#FFF6F7F9</item>
+        <item name="android:navigationBarColor">#FFF6F7F9</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
-        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowBackground">#FFF6F7F9</item>
         <item name="materialAlertDialogTheme">@style/Theme.JiangXiaoKe.Dialog</item>
         <item name="materialButtonStyle">@style/Widget.Jx.Button</item>
+        <item name="jx_page">#FFF6F7F9</item>
+        <item name="jx_bg">#FFF5F7FB</item>
+        <item name="jx_card">#FFFFFFFF</item>
+        <item name="jx_card_soft">#FFFAFBFC</item>
+        <item name="jx_surface">#FFFFFFFF</item>
+        <item name="jx_surface_sunken">#FFF7F9FC</item>
+        <item name="jx_line">#FFEBEDF2</item>
+        <item name="jx_line_soft">#FFF2F4F7</item>
+        <item name="jx_divider">#FFF1F4F9</item>
+        <item name="jx_border">#FFEDF0F6</item>
+        <item name="jx_tile_bg">#FFF2F4F7</item>
+        <item name="jx_text_primary">#FF101828</item>
+        <item name="jx_text_secondary">#FF475467</item>
+        <item name="jx_text_hint">#FF98A2B3</item>
+        <item name="jx_brand">#FF2757C4</item>
+        <item name="jx_brand_dark">#FF1B3E8F</item>
+        <item name="jx_brand_mid">#FF3B6BE0</item>
+        <item name="jx_brand_light">#FFE8EFFD</item>
+        <item name="jx_brand_light2">#FFF3F7FF</item>
+        <item name="jx_header">#FF2757C4</item>
+        <item name="jx_power">#FFD98324</item>
+        <item name="jx_power_light">#FFFDF3E2</item>
+        <item name="jx_express">#FFE0643B</item>
+        <item name="jx_express_light">#FFFDEEE8</item>
+        <item name="jx_schedule">#FF2757C4</item>
+        <item name="jx_schedule_light">#FFE8EFFD</item>
+        <item name="jx_success">#FF0E9F6E</item>
+        <item name="jx_success_light">#FFE6F6F0</item>
+        <item name="jx_danger">#FFD14343</item>
+        <item name="jx_danger_light">#FFFDECEC</item>
+        <item name="jx_course_0_fill">#FFE9F0FE</item>
+        <item name="jx_course_0_bar">#FF3563CE</item>
+        <item name="jx_course_1_fill">#FFFDEDE6</item>
+        <item name="jx_course_1_bar">#FFDD6B3C</item>
+        <item name="jx_course_2_fill">#FFFCF4E0</item>
+        <item name="jx_course_2_bar">#FFCF9A24</item>
+        <item name="jx_course_3_fill">#FFE7F5EF</item>
+        <item name="jx_course_3_bar">#FF19956B</item>
+        <item name="jx_course_4_fill">#FFF0EDFC</item>
+        <item name="jx_course_4_bar">#FF6F5AC8</item>
+        <item name="jx_course_5_fill">#FFE6F3F7</item>
+        <item name="jx_course_5_bar">#FF1B8AA0</item>
+        <item name="jx_glass">#D9FFFFFF</item>
+        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_nav_active">#FF2757C4</item>
+        <item name="jx_nav_indicator">#1F2757C4</item>
+    </style>
+
+    <!-- 森野绿（Theme.JiangXiaoKe.Forest） -->
+    <style name="Theme.JiangXiaoKe.Forest" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#FF1F8A62</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFE1F4EB</item>
+        <item name="colorOnPrimaryContainer">#FF146B4A</item>
+        <item name="colorSecondary">#FF33A378</item>
+        <item name="colorSecondaryContainer">#FFE1F4EB</item>
+        <item name="colorOnSecondaryContainer">#FF146B4A</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF101F18</item>
+        <item name="colorOutline">#FFE2ECE6</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurfaceBright">#FFFFFFFF</item>
+        <item name="colorSurfaceDim">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFAFCFB</item>
+        <item name="colorSurfaceContainer">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#FFFAFCFB</item>
+        <item name="colorSurfaceInverse">#FF101F18</item>
+        <item name="colorOnSurfaceInverse">#FFFFFFFF</item>
+        <item name="android:colorBackground">#FFF4F8F5</item>
+        <item name="android:statusBarColor">#FFF4F8F5</item>
+        <item name="android:navigationBarColor">#FFF4F8F5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">#FFF4F8F5</item>
+        <item name="materialAlertDialogTheme">@style/Theme.JiangXiaoKe.Dialog</item>
+        <item name="materialButtonStyle">@style/Widget.Jx.Button</item>
+        <item name="jx_page">#FFF4F8F5</item>
+        <item name="jx_bg">#FFF3F8F5</item>
+        <item name="jx_card">#FFFFFFFF</item>
+        <item name="jx_card_soft">#FFFAFCFB</item>
+        <item name="jx_surface">#FFFFFFFF</item>
+        <item name="jx_surface_sunken">#FFF5F9F7</item>
+        <item name="jx_line">#FFE2ECE6</item>
+        <item name="jx_line_soft">#FFEDF4EF</item>
+        <item name="jx_divider">#FFEDF4EF</item>
+        <item name="jx_border">#FFDFEAE3</item>
+        <item name="jx_tile_bg">#FFEDF3EF</item>
+        <item name="jx_text_primary">#FF101F18</item>
+        <item name="jx_text_secondary">#FF446052</item>
+        <item name="jx_text_hint">#FF91A99C</item>
+        <item name="jx_brand">#FF1F8A62</item>
+        <item name="jx_brand_dark">#FF146B4A</item>
+        <item name="jx_brand_mid">#FF33A378</item>
+        <item name="jx_brand_light">#FFE1F4EB</item>
+        <item name="jx_brand_light2">#FFF0FBF5</item>
+        <item name="jx_header">#FF1F8A62</item>
+        <item name="jx_power">#FFD98324</item>
+        <item name="jx_power_light">#FFFDF3E2</item>
+        <item name="jx_express">#FFE0643B</item>
+        <item name="jx_express_light">#FFFDEEE8</item>
+        <item name="jx_schedule">#FF1F8A62</item>
+        <item name="jx_schedule_light">#FFE1F4EB</item>
+        <item name="jx_success">#FF0E9F6E</item>
+        <item name="jx_success_light">#FFE6F6F0</item>
+        <item name="jx_danger">#FFD14343</item>
+        <item name="jx_danger_light">#FFFDECEC</item>
+        <item name="jx_course_0_fill">#FFE9F0FE</item>
+        <item name="jx_course_0_bar">#FF3563CE</item>
+        <item name="jx_course_1_fill">#FFFDEDE6</item>
+        <item name="jx_course_1_bar">#FFDD6B3C</item>
+        <item name="jx_course_2_fill">#FFFCF4E0</item>
+        <item name="jx_course_2_bar">#FFCF9A24</item>
+        <item name="jx_course_3_fill">#FFE7F5EF</item>
+        <item name="jx_course_3_bar">#FF19956B</item>
+        <item name="jx_course_4_fill">#FFF0EDFC</item>
+        <item name="jx_course_4_bar">#FF6F5AC8</item>
+        <item name="jx_course_5_fill">#FFE6F3F7</item>
+        <item name="jx_course_5_bar">#FF1B8AA0</item>
+        <item name="jx_glass">#D9FFFFFF</item>
+        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_nav_active">#FF1F8A62</item>
+        <item name="jx_nav_indicator">#1F1F8A62</item>
+    </style>
+
+    <!-- 落日橙（Theme.JiangXiaoKe.Sunset） -->
+    <style name="Theme.JiangXiaoKe.Sunset" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#FFD4612A</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFFCEBDD</item>
+        <item name="colorOnPrimaryContainer">#FFA9481B</item>
+        <item name="colorSecondary">#FFE67A42</item>
+        <item name="colorSecondaryContainer">#FFFCEBDD</item>
+        <item name="colorOnSecondaryContainer">#FFA9481B</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF22160F</item>
+        <item name="colorOutline">#FFEFE4DA</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurfaceBright">#FFFFFFFF</item>
+        <item name="colorSurfaceDim">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFDFAF7</item>
+        <item name="colorSurfaceContainer">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#FFFDFAF7</item>
+        <item name="colorSurfaceInverse">#FF22160F</item>
+        <item name="colorOnSurfaceInverse">#FFFFFFFF</item>
+        <item name="android:colorBackground">#FFFBF6F1</item>
+        <item name="android:statusBarColor">#FFFBF6F1</item>
+        <item name="android:navigationBarColor">#FFFBF6F1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">#FFFBF6F1</item>
+        <item name="materialAlertDialogTheme">@style/Theme.JiangXiaoKe.Dialog</item>
+        <item name="materialButtonStyle">@style/Widget.Jx.Button</item>
+        <item name="jx_page">#FFFBF6F1</item>
+        <item name="jx_bg">#FFFAF5F0</item>
+        <item name="jx_card">#FFFFFFFF</item>
+        <item name="jx_card_soft">#FFFDFAF7</item>
+        <item name="jx_surface">#FFFFFFFF</item>
+        <item name="jx_surface_sunken">#FFF9F4EF</item>
+        <item name="jx_line">#FFEFE4DA</item>
+        <item name="jx_line_soft">#FFF7EFE8</item>
+        <item name="jx_divider">#FFF7EFE8</item>
+        <item name="jx_border">#FFECDFD3</item>
+        <item name="jx_tile_bg">#FFF5EEE7</item>
+        <item name="jx_text_primary">#FF22160F</item>
+        <item name="jx_text_secondary">#FF5E493C</item>
+        <item name="jx_text_hint">#FFAE9C8F</item>
+        <item name="jx_brand">#FFD4612A</item>
+        <item name="jx_brand_dark">#FFA9481B</item>
+        <item name="jx_brand_mid">#FFE67A42</item>
+        <item name="jx_brand_light">#FFFCEBDD</item>
+        <item name="jx_brand_light2">#FFFFF6EF</item>
+        <item name="jx_header">#FFD4612A</item>
+        <item name="jx_power">#FFD98324</item>
+        <item name="jx_power_light">#FFFDF3E2</item>
+        <item name="jx_express">#FFE0643B</item>
+        <item name="jx_express_light">#FFFDEEE8</item>
+        <item name="jx_schedule">#FFD4612A</item>
+        <item name="jx_schedule_light">#FFFCEBDD</item>
+        <item name="jx_success">#FF0E9F6E</item>
+        <item name="jx_success_light">#FFE6F6F0</item>
+        <item name="jx_danger">#FFD14343</item>
+        <item name="jx_danger_light">#FFFDECEC</item>
+        <item name="jx_course_0_fill">#FFE9F0FE</item>
+        <item name="jx_course_0_bar">#FF3563CE</item>
+        <item name="jx_course_1_fill">#FFFDEDE6</item>
+        <item name="jx_course_1_bar">#FFDD6B3C</item>
+        <item name="jx_course_2_fill">#FFFCF4E0</item>
+        <item name="jx_course_2_bar">#FFCF9A24</item>
+        <item name="jx_course_3_fill">#FFE7F5EF</item>
+        <item name="jx_course_3_bar">#FF19956B</item>
+        <item name="jx_course_4_fill">#FFF0EDFC</item>
+        <item name="jx_course_4_bar">#FF6F5AC8</item>
+        <item name="jx_course_5_fill">#FFE6F3F7</item>
+        <item name="jx_course_5_bar">#FF1B8AA0</item>
+        <item name="jx_glass">#D9FFFFFF</item>
+        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_nav_active">#FFD4612A</item>
+        <item name="jx_nav_indicator">#1FD4612A</item>
+    </style>
+
+    <!-- 樱花粉（Theme.JiangXiaoKe.Sakura） -->
+    <style name="Theme.JiangXiaoKe.Sakura" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#FFC64A7B</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFFCE8F0</item>
+        <item name="colorOnPrimaryContainer">#FF9B3560</item>
+        <item name="colorSecondary">#FFDB6C97</item>
+        <item name="colorSecondaryContainer">#FFFCE8F0</item>
+        <item name="colorOnSecondaryContainer">#FF9B3560</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF23151B</item>
+        <item name="colorOutline">#FFF0E3E9</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurfaceBright">#FFFFFFFF</item>
+        <item name="colorSurfaceDim">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFDFAFC</item>
+        <item name="colorSurfaceContainer">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#FFFDFAFC</item>
+        <item name="colorSurfaceInverse">#FF23151B</item>
+        <item name="colorOnSurfaceInverse">#FFFFFFFF</item>
+        <item name="android:colorBackground">#FFFAF5F7</item>
+        <item name="android:statusBarColor">#FFFAF5F7</item>
+        <item name="android:navigationBarColor">#FFFAF5F7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">#FFFAF5F7</item>
+        <item name="materialAlertDialogTheme">@style/Theme.JiangXiaoKe.Dialog</item>
+        <item name="materialButtonStyle">@style/Widget.Jx.Button</item>
+        <item name="jx_page">#FFFAF5F7</item>
+        <item name="jx_bg">#FFFAF4F6</item>
+        <item name="jx_card">#FFFFFFFF</item>
+        <item name="jx_card_soft">#FFFDFAFC</item>
+        <item name="jx_surface">#FFFFFFFF</item>
+        <item name="jx_surface_sunken">#FFF9F2F5</item>
+        <item name="jx_line">#FFF0E3E9</item>
+        <item name="jx_line_soft">#FFF8EDF2</item>
+        <item name="jx_divider">#FFF8EDF2</item>
+        <item name="jx_border">#FFEEDFE5</item>
+        <item name="jx_tile_bg">#FFF5EDF1</item>
+        <item name="jx_text_primary">#FF23151B</item>
+        <item name="jx_text_secondary">#FF634754</item>
+        <item name="jx_text_hint">#FFB394A1</item>
+        <item name="jx_brand">#FFC64A7B</item>
+        <item name="jx_brand_dark">#FF9B3560</item>
+        <item name="jx_brand_mid">#FFDB6C97</item>
+        <item name="jx_brand_light">#FFFCE8F0</item>
+        <item name="jx_brand_light2">#FFFFF4F8</item>
+        <item name="jx_header">#FFC64A7B</item>
+        <item name="jx_power">#FFD98324</item>
+        <item name="jx_power_light">#FFFDF3E2</item>
+        <item name="jx_express">#FFE0643B</item>
+        <item name="jx_express_light">#FFFDEEE8</item>
+        <item name="jx_schedule">#FFC64A7B</item>
+        <item name="jx_schedule_light">#FFFCE8F0</item>
+        <item name="jx_success">#FF0E9F6E</item>
+        <item name="jx_success_light">#FFE6F6F0</item>
+        <item name="jx_danger">#FFD14343</item>
+        <item name="jx_danger_light">#FFFDECEC</item>
+        <item name="jx_course_0_fill">#FFE9F0FE</item>
+        <item name="jx_course_0_bar">#FF3563CE</item>
+        <item name="jx_course_1_fill">#FFFDEDE6</item>
+        <item name="jx_course_1_bar">#FFDD6B3C</item>
+        <item name="jx_course_2_fill">#FFFCF4E0</item>
+        <item name="jx_course_2_bar">#FFCF9A24</item>
+        <item name="jx_course_3_fill">#FFE7F5EF</item>
+        <item name="jx_course_3_bar">#FF19956B</item>
+        <item name="jx_course_4_fill">#FFF0EDFC</item>
+        <item name="jx_course_4_bar">#FF6F5AC8</item>
+        <item name="jx_course_5_fill">#FFE6F3F7</item>
+        <item name="jx_course_5_bar">#FF1B8AA0</item>
+        <item name="jx_glass">#D9FFFFFF</item>
+        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_nav_active">#FFC64A7B</item>
+        <item name="jx_nav_indicator">#1FC64A7B</item>
+    </style>
+
+    <!-- 深海青（Theme.JiangXiaoKe.Teal） -->
+    <style name="Theme.JiangXiaoKe.Teal" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#FF0E7A84</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorPrimaryContainer">#FFDFF3F4</item>
+        <item name="colorOnPrimaryContainer">#FF0A5B63</item>
+        <item name="colorSecondary">#FF1D96A0</item>
+        <item name="colorSecondaryContainer">#FFDFF3F4</item>
+        <item name="colorOnSecondaryContainer">#FF0A5B63</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF0E1E1F</item>
+        <item name="colorOutline">#FFDDECEC</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurfaceBright">#FFFFFFFF</item>
+        <item name="colorSurfaceDim">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFAFCFC</item>
+        <item name="colorSurfaceContainer">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#FFFAFCFC</item>
+        <item name="colorSurfaceInverse">#FF0E1E1F</item>
+        <item name="colorOnSurfaceInverse">#FFFFFFFF</item>
+        <item name="android:colorBackground">#FFF2F8F8</item>
+        <item name="android:statusBarColor">#FFF2F8F8</item>
+        <item name="android:navigationBarColor">#FFF2F8F8</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">#FFF2F8F8</item>
+        <item name="materialAlertDialogTheme">@style/Theme.JiangXiaoKe.Dialog</item>
+        <item name="materialButtonStyle">@style/Widget.Jx.Button</item>
+        <item name="jx_page">#FFF2F8F8</item>
+        <item name="jx_bg">#FFF1F7F7</item>
+        <item name="jx_card">#FFFFFFFF</item>
+        <item name="jx_card_soft">#FFFAFCFC</item>
+        <item name="jx_surface">#FFFFFFFF</item>
+        <item name="jx_surface_sunken">#FFF3F9F9</item>
+        <item name="jx_line">#FFDDECEC</item>
+        <item name="jx_line_soft">#FFE8F3F3</item>
+        <item name="jx_divider">#FFE8F3F3</item>
+        <item name="jx_border">#FFDAE9EA</item>
+        <item name="jx_tile_bg">#FFEAF2F3</item>
+        <item name="jx_text_primary">#FF0E1E1F</item>
+        <item name="jx_text_secondary">#FF405B5E</item>
+        <item name="jx_text_hint">#FF8DA7A9</item>
+        <item name="jx_brand">#FF0E7A84</item>
+        <item name="jx_brand_dark">#FF0A5B63</item>
+        <item name="jx_brand_mid">#FF1D96A0</item>
+        <item name="jx_brand_light">#FFDFF3F4</item>
+        <item name="jx_brand_light2">#FFEFF9FA</item>
+        <item name="jx_header">#FF0E7A84</item>
+        <item name="jx_power">#FFD98324</item>
+        <item name="jx_power_light">#FFFDF3E2</item>
+        <item name="jx_express">#FFE0643B</item>
+        <item name="jx_express_light">#FFFDEEE8</item>
+        <item name="jx_schedule">#FF0E7A84</item>
+        <item name="jx_schedule_light">#FFDFF3F4</item>
+        <item name="jx_success">#FF0E9F6E</item>
+        <item name="jx_success_light">#FFE6F6F0</item>
+        <item name="jx_danger">#FFD14343</item>
+        <item name="jx_danger_light">#FFFDECEC</item>
+        <item name="jx_course_0_fill">#FFE9F0FE</item>
+        <item name="jx_course_0_bar">#FF3563CE</item>
+        <item name="jx_course_1_fill">#FFFDEDE6</item>
+        <item name="jx_course_1_bar">#FFDD6B3C</item>
+        <item name="jx_course_2_fill">#FFFCF4E0</item>
+        <item name="jx_course_2_bar">#FFCF9A24</item>
+        <item name="jx_course_3_fill">#FFE7F5EF</item>
+        <item name="jx_course_3_bar">#FF19956B</item>
+        <item name="jx_course_4_fill">#FFF0EDFC</item>
+        <item name="jx_course_4_bar">#FF6F5AC8</item>
+        <item name="jx_course_5_fill">#FFE6F3F7</item>
+        <item name="jx_course_5_bar">#FF1B8AA0</item>
+        <item name="jx_glass">#D9FFFFFF</item>
+        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_nav_active">#FF0E7A84</item>
+        <item name="jx_nav_indicator">#1F0E7A84</item>
+    </style>
+
+    <!-- 曜石黑（Theme.JiangXiaoKe.Dark） -->
+    <style name="Theme.JiangXiaoKe.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FF7FA3FF</item>
+        <item name="colorOnPrimary">#FF0B1220</item>
+        <item name="colorPrimaryContainer">#FF1C2A47</item>
+        <item name="colorOnPrimaryContainer">#FFA8C2FF</item>
+        <item name="colorSecondary">#FF94B4FF</item>
+        <item name="colorSecondaryContainer">#FF1C2A47</item>
+        <item name="colorOnSecondaryContainer">#FFA8C2FF</item>
+        <item name="colorSurface">#FF171D27</item>
+        <item name="colorOnSurface">#FFE9EDF4</item>
+        <item name="colorOutline">#FF28313F</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurfaceBright">#FF171D27</item>
+        <item name="colorSurfaceDim">#FF171D27</item>
+        <item name="colorSurfaceContainerLowest">#FF171D27</item>
+        <item name="colorSurfaceContainerLow">#FF1B222D</item>
+        <item name="colorSurfaceContainer">#FF171D27</item>
+        <item name="colorSurfaceContainerHigh">#FF171D27</item>
+        <item name="colorSurfaceContainerHighest">#FF1B222D</item>
+        <item name="colorSurfaceInverse">#FFE9EDF4</item>
+        <item name="colorOnSurfaceInverse">#FF171D27</item>
+        <item name="android:colorBackground">#FF0E1218</item>
+        <item name="android:statusBarColor">#FF0E1218</item>
+        <item name="android:navigationBarColor">#FF0E1218</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:windowBackground">#FF0E1218</item>
+        <item name="materialAlertDialogTheme">@style/Theme.JiangXiaoKe.Dialog</item>
+        <item name="materialButtonStyle">@style/Widget.Jx.Button</item>
+        <item name="jx_page">#FF0E1218</item>
+        <item name="jx_bg">#FF0C1016</item>
+        <item name="jx_card">#FF171D27</item>
+        <item name="jx_card_soft">#FF1B222D</item>
+        <item name="jx_surface">#FF171D27</item>
+        <item name="jx_surface_sunken">#FF121821</item>
+        <item name="jx_line">#FF28313F</item>
+        <item name="jx_line_soft">#FF222A36</item>
+        <item name="jx_divider">#FF222A36</item>
+        <item name="jx_border">#FF28313F</item>
+        <item name="jx_tile_bg">#FF1E2631</item>
+        <item name="jx_text_primary">#FFE9EDF4</item>
+        <item name="jx_text_secondary">#FFA9B4C4</item>
+        <item name="jx_text_hint">#FF6F7C8E</item>
+        <item name="jx_brand">#FF7FA3FF</item>
+        <item name="jx_brand_dark">#FFA8C2FF</item>
+        <item name="jx_brand_mid">#FF94B4FF</item>
+        <item name="jx_brand_light">#FF1C2A47</item>
+        <item name="jx_brand_light2">#FF131C2E</item>
+        <item name="jx_header">#FF2B4692</item>
+        <item name="jx_power">#FFF2B45C</item>
+        <item name="jx_power_light">#FF3A2C17</item>
+        <item name="jx_express">#FFFF8A65</item>
+        <item name="jx_express_light">#FF3B241B</item>
+        <item name="jx_schedule">#FF7FA3FF</item>
+        <item name="jx_schedule_light">#FF1C2A47</item>
+        <item name="jx_success">#FF4ECB8A</item>
+        <item name="jx_success_light">#FF173024</item>
+        <item name="jx_danger">#FFF47C7C</item>
+        <item name="jx_danger_light">#FF3A1E1E</item>
+        <item name="jx_course_0_fill">#FF1D2A45</item>
+        <item name="jx_course_0_bar">#FF7FA6FF</item>
+        <item name="jx_course_1_fill">#FF37241D</item>
+        <item name="jx_course_1_bar">#FFFF9A6F</item>
+        <item name="jx_course_2_fill">#FF332B18</item>
+        <item name="jx_course_2_bar">#FFE9BC58</item>
+        <item name="jx_course_3_fill">#FF173024</item>
+        <item name="jx_course_3_bar">#FF4ECB8A</item>
+        <item name="jx_course_4_fill">#FF282142</item>
+        <item name="jx_course_4_bar">#FFA691F0</item>
+        <item name="jx_course_5_fill">#FF14313A</item>
+        <item name="jx_course_5_bar">#FF4FC3D9</item>
+        <item name="jx_glass">#D91A212D</item>
+        <item name="jx_glass_stroke">#33FFFFFF</item>
+        <item name="jx_nav_active">#FF8FB0FF</item>
+        <item name="jx_nav_indicator">#1F7FA3FF</item>
     </style>
 
     <style name="Theme.JiangXiaoKe.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorPrimary">@color/brand</item>
-        <item name="colorSurface">@color/card</item>
+        <item name="colorPrimary">?attr/jx_brand</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSurface">?attr/jx_card</item>
+        <item name="colorOnSurface">?attr/jx_text_primary</item>
+        <item name="colorOnSurfaceVariant">?attr/jx_text_secondary</item>
+        <item name="colorSurfaceContainerHigh">?attr/jx_card</item>
+        <item name="colorSurfaceContainer">?attr/jx_card</item>
         <item name="elevationOverlayEnabled">false</item>
-        <item name="shapeAppearanceOverlay"
-            tools:ignore="MissingAttribute">@style/Shape.Jx.Dialog</item>
+        <item name="shapeAppearanceOverlay" tools:ignore="MissingAttribute">@style/Shape.Jx.Dialog</item>
     </style>
 
     <style name="Shape.Jx.Dialog" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">20dp</item>
+    </style>
+
+    <!-- 悬浮玻璃导航的选中指示胶囊 -->
+    <style name="Shape.Jx.NavPill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.Jx.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">54dp</item>
+        <item name="android:height">32dp</item>
+        <item name="android:color">?attr/jx_nav_indicator</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Jx.NavPill</item>
     </style>
 
     <!-- 按钮：统一圆角、统一高度 -->
@@ -61,39 +513,39 @@
     <!-- 字阶：标题 / 卡片标题 / 正文 / 辅助 / 微 -->
     <style name="TextAppearance.Jx.Title" parent="">
         <item name="android:textSize">22sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/jx_text_primary</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <style name="TextAppearance.Jx.PageTitle" parent="">
         <item name="android:textSize">17sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/jx_text_primary</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Jx.SectionTitle" parent="">
         <item name="android:textSize">16sp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/jx_text_primary</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Jx.Body" parent="">
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/jx_text_secondary</item>
         <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
     <style name="TextAppearance.Jx.Caption" parent="">
         <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/text_hint</item>
+        <item name="android:textColor">?attr/jx_text_hint</item>
     </style>
 
-    <!-- 顶栏：白底 + 大标题，替代原先的整块蓝 -->
+    <!-- 顶栏：主题底 + 大标题 -->
     <style name="Widget.Jx.TopBar" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@color/surface</item>
+        <item name="android:background">?attr/jx_card</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingStart">18dp</item>

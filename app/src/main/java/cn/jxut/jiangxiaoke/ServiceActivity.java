@@ -29,7 +29,7 @@ import java.util.Map;
  * 数据来源全部是门户子系统的真实接口（见 PortalApi），页面本身不再需要用户
  * 在 WebView 里一层层点进去。拿不到数据的模块保留一键直达入口，不硬造内容。
  */
-public class ServiceActivity extends AppCompatActivity {
+public class ServiceActivity extends BaseActivity {
 
     private static final String TAG = "JXK";
 
@@ -184,7 +184,7 @@ public class ServiceActivity extends AppCompatActivity {
             avatar.setTextColor(0xFFFFFFFF);
             avatar.setGravity(Gravity.CENTER);
             avatar.setBackgroundResource(R.drawable.bg_dot);
-            avatar.getBackground().setTint(color(R.color.brand));
+            avatar.getBackground().setTint(ThemeKit.attrColor(this, R.attr.jx_header));
             head.addView(avatar, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
             LinearLayout nameBox = new LinearLayout(this);
@@ -674,7 +674,7 @@ public class ServiceActivity extends AppCompatActivity {
     }
 
     private int color(int res) {
-        return ContextCompat.getColor(this, res);
+        return ThemeKit.color(this, res);
     }
 
     private int dp(float v) {

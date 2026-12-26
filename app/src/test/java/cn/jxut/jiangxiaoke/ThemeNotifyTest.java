@@ -1,0 +1,420 @@
+package cn.jxut.jiangxiaoke;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.view.ContextThemeWrapper;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowNotificationManager;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 多主题、作息时刻、通知调度与图书馆座位记录的回归测试。
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 33)
+public class ThemeNotifyTest {
+
+    private Context app;
+
+    @Before
+    public void setUp() {
+        app = RuntimeEnvironment.getApplication();
+        Store.init(app);
+        // 每个用例从干净偏好开始，避免互相影响
+        Store.putInt(ThemeKit.KEY, ThemeKit.DEFAULT_ID);
+        Store.putBool(NotifyPrefs.KEY_CLASS, true);
+        Store.putBool(NotifyPrefs.KEY_DAILY, true);
+        Store.putBool(NotifyPrefs.KEY_INFO, true);
+        Store.putBool(NotifyPrefs.KEY_SEAT, true);
+        Store.putBool(NotifyPrefs.KEY_ISLAND, false);
+        Store.putBool(NotifyPrefs.KEY_WINTER, false);
+        Store.put("notify_class_done", "");
+        Store.put("seat_reminders", "");
+    }
+
+    // ==================== 主题 ====================
+
+    @Test
+    public void sixThemesWithDistinctStyles() {
+        ThemeKit.Spec[] specs = ThemeKit.specs();
+        assertEquals(6, specs.length);
+        Set<Integer> styles = new HashSet<>();
+        for (ThemeKit.Spec s : specs) {
+            assertTrue(s.styleRes != 0);
+            styles.add(s.styleRes);
+            assertNotNull(s.name);
+            assertFalse(s.name.isEmpty());
+        }
+        assertEquals("每套主题应有独立 style", 6, styles.size());
+        assertTrue(ThemeKit.spec(5).dark);
+        assertFalse(ThemeKit.spec(0).dark);
+    }
+
+    @Test
+    public void themeSelectionPersistsAndClamps() {
+        assertEquals(ThemeKit.DEFAULT_ID, ThemeKit.current(app));
+        ThemeKit.select(app, 3);
+        assertEquals(3, ThemeKit.current(app));
+        assertEquals(R.style.Theme_JiangXiaoKe_Sakura, ThemeKit.styleRes(3));
+        // 非法 id 回落到默认
+        ThemeKit.select(app, 99);
+        assertEquals(ThemeKit.DEFAULT_ID, ThemeKit.current(app));
+        Store.putInt(ThemeKit.KEY, -3);
+        assertEquals(ThemeKit.DEFAULT_ID, ThemeKit.current(app));
+    }
+
+    @Test
+    public void themeAttrsResolvePerTheme() {
+        Context dark = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
+        Context forest = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Forest);
+        Context blue = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe);
+
+        assertEquals(0xFFE9EDF4, ThemeKit.color(dark, R.color.text_primary));
+        assertEquals(0xFF101828, ThemeKit.color(blue, R.color.text_primary));
+        assertEquals(0xFF171D27, ThemeKit.color(dark, R.color.card));
+        // 绿色主题的 brand 应随配色变，而不是固定蓝
+        assertEquals(0xFF1F8A62, ThemeKit.color(forest, R.color.brand));
+        assertNotEquals(ThemeKit.color(blue, R.color.brand), ThemeKit.color(forest, R.color.brand));
+        // 不属于主题色板的白/黑保持固定
+        assertEquals(0xFFFFFFFF, ThemeKit.color(dark, R.color.white));
+    }
+
+    @Test
+    public void darkThemeIsActuallyDark() {
+        Context dark = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
+        int page = ThemeKit.attrColor(dark, R.attr.jx_page);
+        int text = ThemeKit.attrColor(dark, R.attr.jx_text_primary);
+        // 深色主题背景比文字暗
+        assertTrue("深色主题背景应明显更暗", (page & 0xFFFFFF) < (text & 0xFFFFFF));
+        assertTrue(ThemeKit.isDark(5));
+        assertFalse(ThemeKit.isDark(1));
+    }
+
+    // ==================== 作息时刻 ====================
+
+    @Test
+    public void classTimesSummerAndWinter() {
+        assertEquals("08:00", ClassTime.startText(1, false));
+        assertEquals("08:00", ClassTime.startText(1, true));
+        assertEquals("09:50", ClassTime.rangeText(1, 2, false).substring(6));
+        assertEquals("08:00-09:50", ClassTime.rangeText(1, 2, false));
+        // 下午第一节：夏季 14:30，冬季 14:00
+        assertEquals("14:30", ClassTime.startText(5, false));
+        assertEquals("14:00", ClassTime.startText(5, true));
+        assertEquals("17:25", ClassTime.startText(8, false));
+        assertEquals("16:55", ClassTime.startText(8, true));
+        // 晚自习 19:30 开始，9-10 节 21:00 结束
+        assertEquals("19:30", ClassTime.startText(9, false));
+        assertEquals("21:00", ClassTime.fmt(ClassTime.endMinute(10, false)));
+        // 越界节次不抛异常
+        assertEquals("", ClassTime.startText(11, false));
+        assertEquals(-1, ClassTime.startMinute(0, false));
+        assertEquals(-1, ClassTime.startMinute(11, true));
+    }
+
+    // ==================== 通知调度纯逻辑 ====================
+
+    private static Calendar at(int year, int month, int day, int hour, int minute) {
+        Calendar c = Calendar.getInstance();
+        c.set(year, month - 1, day, hour, minute, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c;
+    }
+
+    private static Course course(String name, int day, int start, int end, String weeks) {
+        Course c = new Course();
+        c.name = name;
+        c.day = day;
+        c.start = start;
+        c.end = end;
+        c.weeks = weeks;
+        c.room = "J1-101";
+        c.teacher = "张老师";
+        return c;
+    }
+
+    @Test
+    public void nextClassTriggerFires30MinutesBefore() {
+        // 2026-12-21 是周一
+        Calendar mon = at(2026, 12, 21, 0, 0);
+        long term = mon.getTimeInMillis();
+        List<Course> courses = Arrays.asList(course("高等数学", 1, 1, 2, "1-16"));
+
+        // 当天 07:00：距 08:00 还有 60 分钟，触发点 07:30 还没到
+        long now = at(2026, 12, 21, 7, 0).getTimeInMillis();
+        NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(
+                now, false, 30, courses, term, 16, null, false);
+        assertNotNull(tr);
+        assertEquals(at(2026, 12, 21, 7, 30).getTimeInMillis(), tr.at);
+        assertEquals(at(2026, 12, 21, 8, 0).getTimeInMillis(), tr.startAt);
+        assertEquals("高等数学", tr.course.name);
+        assertEquals(tr.at + "|" + tr.course.key(), tr.doneKey);
+
+        // 07:31：今天的已过，滚到下周同一时刻
+        long late = at(2026, 12, 21, 7, 31).getTimeInMillis();
+        NotifyScheduler.ClassTrigger next = NotifyScheduler.nextClassTrigger(
+                late, false, 30, courses, term, 16, null, false);
+        assertNotNull(next);
+        assertEquals(at(2026, 12, 28, 7, 30).getTimeInMillis(), next.at);
+    }
+
+    @Test
+    public void nextClassTriggerHonorsWeeksDoneAndWinter() {
+        Calendar mon = at(2026, 12, 21, 0, 0);
+        long term = mon.getTimeInMillis();
+        // 第 2 周才有的课（第一周 U 盘落空） + 冬季下午课
+        List<Course> courses = new ArrayList<>();
+        courses.add(course("每周一早课", 1, 1, 2, "1-16"));
+        courses.add(course("第二周专题", 1, 1, 2, "2-16"));
+        courses.add(course("下午实验", 1, 5, 6, "1-16"));
+        long now = at(2026, 12, 21, 6, 0).getTimeInMillis();
+
+        // 第一周：第二周专题不该出现；最近是早课 07:30
+        NotifyScheduler.ClassTrigger first = NotifyScheduler.nextClassTrigger(
+                now, false, 30, courses, term, 16, null, false);
+        assertNotNull(first);
+        assertEquals("每周一早课", first.course.name);
+
+        // 把早课标记已提醒后：第一周的下午课（夏季 14:30 → 14:00 触发）
+        NotifyScheduler.ClassTrigger second = NotifyScheduler.nextClassTrigger(
+                now, false, 30, courses, term, 16,
+                new HashSet<>(Arrays.asList(first.doneKey)), false);
+        assertNotNull(second);
+        assertEquals("下午实验", second.course.name);
+        assertEquals(at(2026, 12, 21, 14, 0).getTimeInMillis(), second.at);
+
+        // 冬季 14:00 上课 → 13:30 触发
+        NotifyScheduler.ClassTrigger winter = NotifyScheduler.nextClassTrigger(
+                now, true, 30, courses, term, 16,
+                new HashSet<>(Arrays.asList(first.doneKey)), false);
+        assertNotNull(winter);
+        assertEquals(at(2026, 12, 21, 13, 30).getTimeInMillis(), winter.at);
+
+        // ignoreWeeks=true：第一周也展示「第二周专题」，同刻按课程顺序仍取先出现的课
+        NotifyScheduler.ClassTrigger ignore = NotifyScheduler.nextClassTrigger(
+                now, false, 30, courses, term, 16, null, true);
+        assertNotNull(ignore);
+        assertEquals(at(2026, 12, 21, 7, 30).getTimeInMillis(), ignore.at);
+
+        // 超出学期周数：没有任何触发
+        NotifyScheduler.ClassTrigger out = NotifyScheduler.nextClassTrigger(
+                now, false, 30, courses, term, 0, null, false);
+        assertNull(out);
+    }
+
+    @Test
+    public void weeklyReminderRollsOverWeekendToMonday() {
+        Calendar mon = at(2026, 12, 21, 0, 0);
+        long term = mon.getTimeInMillis();
+        List<Course> courses = Arrays.asList(course("周一早课", 1, 1, 2, "1-16"));
+        // 2026-12-27 周日 20:00：下周一的 07:30 在 8 天窗口内
+        long sundayEvening = at(2026, 12, 27, 20, 0).getTimeInMillis();
+        NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(
+                sundayEvening, false, 30, courses, term, 16, null, false);
+        assertNotNull(tr);
+        assertEquals(at(2026, 12, 28, 7, 30).getTimeInMillis(), tr.at);
+    }
+
+    @Test
+    public void nextDailyAtSevenOClock() {
+        long before = at(2026, 12, 26, 6, 30).getTimeInMillis();
+        assertEquals(at(2026, 12, 26, 7, 0).getTimeInMillis(), NotifyScheduler.nextDailyAt(before));
+        long after = at(2026, 12, 26, 7, 1).getTimeInMillis();
+        assertEquals(at(2026, 12, 27, 7, 0).getTimeInMillis(), NotifyScheduler.nextDailyAt(after));
+        // 正好 07:00 整点已过，排明天
+        long exact = at(2026, 12, 26, 7, 0).getTimeInMillis();
+        assertEquals(at(2026, 12, 27, 7, 0).getTimeInMillis(), NotifyScheduler.nextDailyAt(exact));
+    }
+
+    @Test
+    public void seatTriggerFifteenMinutesBeforeExpiry() {
+        long now = at(2026, 12, 26, 10, 0).getTimeInMillis();
+        long expiry = at(2026, 12, 26, 12, 0).getTimeInMillis();
+        // 12:00 到期 → 11:45 提醒
+        assertEquals(at(2026, 12, 26, 11, 45).getTimeInMillis(),
+                NotifyScheduler.seatTrigger(expiry, now));
+        // 只剩 5 分钟：立即补一次
+        long soon = now + 5 * 60_000L;
+        assertEquals(now + 2000L, NotifyScheduler.seatTrigger(soon, now));
+        // 已过期：不提醒
+        assertEquals(-1, NotifyScheduler.seatTrigger(now - 1, now));
+    }
+
+    @Test
+    public void notifyPrefsDefaultsAndDoneKeys() {
+        assertTrue(NotifyPrefs.isClassEnabled(app));
+        assertTrue(NotifyPrefs.isDailyEnabled(app));
+        assertTrue(NotifyPrefs.isInfoEnabled(app));
+        assertTrue(NotifyPrefs.isSeatEnabled(app));
+        assertFalse(NotifyPrefs.isIslandEnabled(app));
+        assertFalse(NotifyPrefs.isWinter(app));
+        assertEquals(30, NotifyPrefs.CLASS_LEAD_MINUTES);
+        assertEquals(15, NotifyPrefs.SEAT_LEAD_MINUTES);
+
+        NotifyPrefs.markClassDone("k1");
+        NotifyPrefs.markClassDone("k2");
+        assertTrue(NotifyPrefs.classDone().contains("k1"));
+        assertTrue(NotifyPrefs.classDone().contains("k2"));
+
+        NotifyPrefs.setWinter(app, true);
+        assertTrue(NotifyPrefs.isWinter(app));
+        NotifyPrefs.setIslandEnabled(app, true);
+        assertTrue(NotifyPrefs.isIslandEnabled(app));
+    }
+
+    @Test
+    public void seatStoreAddRemoveAndCount() {
+        long now = 1_800_000_000_000L;
+        SeatStore.Seat a = SeatStore.add(app, "", now + 30 * 60_000L);
+        assertEquals("图书馆座位", a.place);
+        SeatStore.Seat b = SeatStore.add(app, " 三楼 A12 ", now + 60 * 60_000L);
+        assertEquals("三楼 A12", b.place);
+        assertNotEquals(a.id, b.id);
+        assertEquals(2, SeatStore.load().size());
+        assertEquals(2, SeatStore.pendingCount(app, now));
+
+        assertTrue(SeatStore.remove(app, a.id));
+        assertEquals(1, SeatStore.load().size());
+        assertFalse(SeatStore.remove(app, a.id));
+
+        // 已过期的座位不计入待提醒
+        assertEquals(0, SeatStore.pendingCount(app, now + 2 * 60 * 60_000L));
+    }
+
+    // ==================== 通知实际发送（Receiver） ====================
+
+    private NotificationManager nm() {
+        return (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
+    @Test
+    public void receiverPostsClassReminderAndMarksDone() {
+        Shadows.shadowOf((android.app.Application) app)
+                .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        Calendar now = Calendar.getInstance();
+        now.add(Calendar.MINUTE, 20);
+        Course c = course("测试课程", Timetable.dayOfWeekOf(now), 1, 2, "");
+        Timetable.save(new ArrayList<>(Arrays.asList(c)));
+
+        Intent i = new Intent(app, NotifyReceiver.class)
+                .setAction(NotifyScheduler.ACTION_CLASS)
+                .putExtra(NotifyScheduler.EXTRA_AT, System.currentTimeMillis())
+                .putExtra(NotifyScheduler.EXTRA_START_AT, 0L)
+                .putExtra(NotifyScheduler.EXTRA_DONE_KEY, "done-key-1")
+                .putExtra(NotifyScheduler.EXTRA_NAME, "测试课程")
+                .putExtra(NotifyScheduler.EXTRA_ROOM, "J1-101")
+                .putExtra(NotifyScheduler.EXTRA_TEACHER, "李老师")
+                .putExtra(NotifyScheduler.EXTRA_TIME_TEXT, "08:00-09:50");
+        new NotifyReceiver().onReceive(app, i);
+
+        ShadowNotificationManager sm = Shadows.shadowOf(nm());
+        assertEquals(1, sm.size());
+        Notification n = sm.getNotification(NotifyHelper.ID_COURSE);
+        assertNotNull(n);
+        assertEquals("30 分钟后上课 · 测试课程", String.valueOf(n.extras.getCharSequence(Notification.EXTRA_TITLE)));
+        assertTrue(String.valueOf(n.extras.getCharSequence(Notification.EXTRA_TEXT)).contains("J1-101"));
+        assertEquals(NotifyHelper.CH_COURSE, n.getChannelId());
+        // 可见性设为公开，锁屏上才能看到内容
+        assertEquals(Notification.VISIBILITY_PUBLIC, n.visibility);
+        assertTrue(NotifyPrefs.classDone().contains("done-key-1"));
+    }
+
+    @Test
+    public void receiverPostsDailySummaryWithLockScreenVisibility() {
+        Shadows.shadowOf((android.app.Application) app)
+                .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        // 课表里放一节今天一定生效的课（周次留空 = 每周）
+        int dow = Timetable.dayOfWeekOf(Calendar.getInstance());
+        Course c = course("今日测试课", dow, 1, 2, "");
+        Timetable.save(new ArrayList<>(Arrays.asList(c)));
+        Timetable.setTermMonday(Timetable.termMondayText());
+
+        Intent i = new Intent(app, NotifyReceiver.class)
+                .setAction(NotifyScheduler.ACTION_DAILY)
+                .putExtra(NotifyScheduler.EXTRA_DAY, NotifyScheduler.startOfDay(System.currentTimeMillis()));
+        new NotifyReceiver().onReceive(app, i);
+
+        ShadowNotificationManager sm = Shadows.shadowOf(nm());
+        Notification n = sm.getNotification(NotifyHelper.ID_DAILY);
+        assertNotNull(n);
+        assertTrue(String.valueOf(n.extras.getCharSequence(Notification.EXTRA_TITLE)).contains("今日课程"));
+        assertTrue(String.valueOf(n.extras.getCharSequence(Notification.EXTRA_TITLE)).contains("1 门"));
+        assertEquals(NotifyHelper.CH_DAILY, n.getChannelId());
+        assertEquals(Notification.VISIBILITY_PUBLIC, n.visibility);
+        CharSequence[] lines = n.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
+        assertNotNull("今日课程应使用 InboxStyle 展开多行", lines);
+        assertEquals(1, lines.length);
+        assertTrue(String.valueOf(lines[0]).contains("今日测试课"));
+
+        // 被拖到第二天才触发的昨日闹钟不补发
+        new NotifyReceiver().onReceive(app, new Intent(app, NotifyReceiver.class)
+                .setAction(NotifyScheduler.ACTION_DAILY)
+                .putExtra(NotifyScheduler.EXTRA_DAY, NotifyScheduler.startOfDay(System.currentTimeMillis()) - 86_400_000L));
+        assertEquals(1, sm.size());
+    }
+
+    @Test
+    public void receiverPostsSeatReminderOnce() {
+        Shadows.shadowOf((android.app.Application) app)
+                .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        long now = System.currentTimeMillis();
+        SeatStore.add(app, "三楼 A12", now + 10 * 60_000L);
+
+        Intent i = new Intent(app, NotifyReceiver.class).setAction(NotifyScheduler.ACTION_SEAT);
+        new NotifyReceiver().onReceive(app, i);
+
+        ShadowNotificationManager sm = Shadows.shadowOf(nm());
+        Notification n = sm.getNotification(NotifyHelper.ID_SEAT);
+        assertNotNull(n);
+        assertTrue(String.valueOf(n.extras.getCharSequence(Notification.EXTRA_TITLE)).contains("图书馆座位"));
+        assertTrue(String.valueOf(n.extras.getCharSequence(Notification.EXTRA_TEXT)).contains("三楼 A12"));
+        assertTrue(SeatStore.load().get(0).reminded);
+    }
+
+    @Test
+    public void receiverSkipsNotificationsWhenSwitchOff() {
+        Shadows.shadowOf((android.app.Application) app)
+                .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        long now = System.currentTimeMillis();
+        SeatStore.add(app, "三楼", now + 10 * 60_000L);
+        NotifyPrefs.setSeatEnabled(app, false);
+        new NotifyReceiver().onReceive(app, new Intent(app, NotifyReceiver.class)
+                .setAction(NotifyScheduler.ACTION_SEAT));
+        assertEquals(0, Shadows.shadowOf(nm()).size());
+        assertFalse(SeatStore.load().get(0).reminded);
+    }
+
+    @Test
+    public void settingsPageStartsUnderAllThemes() {
+        for (ThemeKit.Spec spec : ThemeKit.specs()) {
+            ThemeKit.select(app, spec.id);
+            SettingsActivity activity = Robolectric.buildActivity(SettingsActivity.class)
+                    .create().start().resume().get();
+            assertNotNull(activity);
+            activity.finish();
+        }
+    }
+}

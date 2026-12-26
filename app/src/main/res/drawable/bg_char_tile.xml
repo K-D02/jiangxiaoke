@@ -2,6 +2,6 @@
 <!-- 模块首字底：中性浅灰方块，不做彩色圆头像 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#FFF2F4F7" />
+    <solid android:color="?attr/jx_tile_bg" />
     <corners android:radius="10dp" />
 </shape>

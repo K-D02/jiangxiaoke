@@ -2,6 +2,6 @@
 <!-- 底部弹层的抓手：一根 36×4 的灰条 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/border" />
+    <solid android:color="?attr/jx_border" />
     <corners android:radius="999dp" />
 </shape>

@@ -2,11 +2,11 @@
 <!-- 虚线占位框：空态用，比实心卡片轻 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/card_soft" />
+    <solid android:color="?attr/jx_card_soft" />
     <corners android:radius="16dp" />
     <stroke
         android:width="1dp"
-        android:color="#FFD4D9E2"
+        android:color="?attr/jx_text_hint"
         android:dashGap="5dp"
         android:dashWidth="7dp" />
 </shape>

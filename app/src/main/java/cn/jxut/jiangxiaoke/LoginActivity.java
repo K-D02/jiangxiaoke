@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  *   2. 手机号 + 短信动态码（checkUserTel → sendLoginCode → login，loginType=mobileCode）
  *   3. 微信扫码（wss /sso/qrAuth.ws 推送扫码结果）
  */
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends BaseActivity {
 
     /** 手机号通道的日志标签：这条链路看不见网页，出问题只能靠 logcat 还原现场 */
     private static final String TAG = "JXK-SMS";
@@ -320,8 +320,8 @@ public class LoginActivity extends AppCompatActivity {
         panelSms.setVisibility(tab == TAB_SMS ? View.VISIBLE : View.GONE);
         panelQr.setVisibility(tab == TAB_QR ? View.VISIBLE : View.GONE);
 
-        int on = ContextCompat.getColor(this, R.color.text_primary);
-        int off = ContextCompat.getColor(this, R.color.text_secondary);
+        int on = ThemeKit.color(this, R.color.text_primary);
+        int off = ThemeKit.color(this, R.color.text_secondary);
         tabAccountText.setTextColor(tab == TAB_ACCOUNT ? on : off);
         tabSmsText.setTextColor(tab == TAB_SMS ? on : off);
         tabQrText.setTextColor(tab == TAB_QR ? on : off);

@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="电费账本"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/jx_text_primary"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -36,7 +36,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"
             android:text="怎么缴"
-            android:textColor="@color/brand"
+            android:textColor="?attr/jx_brand"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -102,7 +102,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="记录余额"
-                    android:textColor="@color/brand"
+                    android:textColor="?attr/jx_header"
                     android:textSize="14sp"
                     app:cornerRadius="14dp" />
             </LinearLayout>
@@ -129,7 +129,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="余额变化"
-                        android:textColor="@color/text_primary"
+                        android:textColor="?attr/jx_text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -138,7 +138,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="近 30 天"
-                        android:textColor="@color/text_hint"
+                        android:textColor="?attr/jx_text_hint"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -155,7 +155,7 @@
                     android:layout_marginTop="10dp"
                     android:lineSpacingExtra="2dp"
                     android:text="记录两次以上余额即可估算可用天数"
-                    android:textColor="@color/text_hint"
+                    android:textColor="?attr/jx_text_hint"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -166,7 +166,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginBottom="4dp"
                 android:text="余额记录"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/jx_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -188,7 +188,7 @@
                 android:layout_marginTop="16dp"
                 android:lineSpacingExtra="3dp"
                 android:text="学校宿舍电费由微信小程序「华勤微金」收取（0.62 元/度），按学校通知水电充值已统一走微信移动支付，第三方应用无法直接读取。因此本页改为手动记账：每次查到余额后记一次，记录两次以上即可自动算出日均消耗、可用天数与趋势。记录只保存在本机。"
-                android:textColor="@color/text_hint"
+                android:textColor="?attr/jx_text_hint"
                 android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
