@@ -94,9 +94,6 @@ public class NavGlassBackdropView extends View {
             "    float glow = glowIn * pow(clamp(1.0 - (-d - 3.5) / bandW, 0.0, 1.0), 1.5) * cov;\n" +
             "    float spec = (hair * 0.8 * (lobeF + 0.45 * lobeB) + glow * 0.32 * lobeF) * specStrength;\n" +
             "    col += float3(spec);\n" +
-            "    float lower = max(n.y, 0.0);\n" +
-            "    float shade = lower * pow(clamp(1.0 - t, 0.0, 1.0), 2.0);\n" +
-            "    col *= 1.0 - 0.12 * shade;\n" +
             "    col = clamp(col, float3(0.0), float3(1.0));\n" +
             "    return half4(half3(col * cov), half(cov));\n" +
             "}\n";

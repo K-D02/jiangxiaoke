@@ -26,7 +26,7 @@
         android:layout_marginBottom="26dp"
         android:background="@drawable/bg_nav_glass"
         android:clipToOutline="false"
-        android:elevation="12dp"
+        android:elevation="6dp"
         android:outlineProvider="background">
 
         <!-- 液态玻璃透镜板（API 33+ AGSL）：实时采样底下的页面内容做模糊 + 边缘折射 + 色散 +
@@ -47,17 +47,6 @@
             android:layout_gravity="top|start"
             android:layout_marginTop="1dp"
             android:background="@drawable/bg_nav_indicator"
-            android:clickable="false"
-            android:focusable="false" />
-
-        <!-- 液态玻璃罩面（像 iOS 液态玻璃）：夹在选中胶囊和图标之间。
-             滑动时胶囊在这层玻璃光泽（镜面反光/透镜高光/折射亮环/内阴影）下面，
-             图标与文字则压在玻璃上面保持清晰；不设 clickable/focusable，不挡点击 -->
-        <View
-            android:id="@+id/navSheen"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_nav_glass_sheen"
             android:clickable="false"
             android:focusable="false" />
 

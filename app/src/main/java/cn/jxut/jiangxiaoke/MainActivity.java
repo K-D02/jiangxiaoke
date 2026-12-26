@@ -417,10 +417,10 @@ public class MainActivity extends BaseActivity {
         View root = findViewById(R.id.mainRoot);
         boolean dark = ThemeKit.isDark(ThemeKit.current(this));
         if (navBackdrop != null) {
-            // 底栏玻璃板：强磨砂 11dp 把背后文字化成柔和光斑，65% 白/深色染色压住对比干扰，
-            // 仍保留 16dp 斜面与边缘折射/色散（可读性优先，玻璃质感不退）
-            navBackdrop.configure(11f, 16f, 10f, 0.5f, 1.0f, dark ? 1.3f : 1.42f,
-                    dark ? 0xA6101722 : 0xA6FFFFFF);
+            // 底栏玻璃板：纯净磨砂——18dp 大模糊 + 90% 白/深蓝黑染色，把背后内容化成几乎不可见的
+            // 一层均匀色调，不再有文字残影/暗带；仅留边缘柔和折射、轻微色散和细亮边
+            navBackdrop.configure(18f, 14f, 9f, 0.3f, 0.55f, dark ? 1.15f : 1.2f,
+                    dark ? 0xE6101722 : 0xE6FFFFFF);
             navBackdrop.setSheen(0f);
             boolean ok = navBackdrop.enable(root, content, 0);
             navBackdrop.setVisibility(ok ? View.VISIBLE : View.GONE);
