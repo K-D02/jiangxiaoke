@@ -14,13 +14,15 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- 底部导航：悬浮圆角玻璃胶囊，居中收窄、离底有间距。
+    <!-- 底部导航：悬浮圆角玻璃胶囊，左右留边、高度收紧、离底有间距。
          玻璃底放在容器上，选中滑块放在玻璃与图标之间，切换页签时横向滑动 -->
     <FrameLayout
         android:id="@+id/navDock"
-        android:layout_width="336dp"
+        android:layout_width="match_parent"
         android:layout_height="54dp"
-        android:layout_gravity="bottom|center_horizontal"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/bg_nav_glass"
         android:clipToOutline="true"
