@@ -10,7 +10,7 @@
     <string name="tab_profile">我的</string>
 
     <string name="login_title">校园统一认证登录</string>
-    <string name="login_subtitle">账号密码、手机号动态码、微信扫码三种方式，任意一种登录后即可访问教务、电费等校内系统</string>
+    <string name="login_subtitle">学校新规：账号密码、手机号登录需微信扫码+人脸实名验证；「江科」公众号已绑定并完成实人认证时，微信扫码登录只需点「确认授权」</string>
     <string name="login_account">学号 / 工号</string>
     <string name="login_password">密码</string>
     <string name="login_captcha">验证码</string>
@@ -26,8 +26,9 @@
     <string name="login_send_code">发送验证码</string>
     <string name="login_sms_hint">先点「发送验证码」，再把收到的动态码填进来。号码需已在学校的统一身份认证里绑定</string>
 
-    <string name="login_qr_title">微信扫码登录</string>
-    <string name="login_qr_tip">用微信扫一扫，或把它保存下来在微信里从相册识别</string>
+    <string name="login_qr_title">微信扫码授权登录</string>
+    <string name="login_qr_tip">用微信扫一扫上面的码，在手机端点「确认授权」；本机扫码请先「保存图片」，再到微信扫一扫右上角从相册识别</string>
+    <string name="login_face_required">学校已启用微信扫码+人脸实名验证，请用「扫码」页签登录</string>
     <string name="login_qr_refresh">刷新二维码</string>
     <string name="login_qr_save">保存图片</string>
     <string name="login_qr_wait">正在生成二维码…</string>

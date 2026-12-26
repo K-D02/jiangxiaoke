@@ -78,11 +78,14 @@
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <!-- 后台续期：定时探一次门户，把滑动过期的时间往后推 -->
+        <!-- 保持登录：闹钟 + 解锁补一次续期。USER_PRESENT 是系统豁免的隐式广播，静态注册可收 -->
         <receiver
             android:name=".KeepAliveReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

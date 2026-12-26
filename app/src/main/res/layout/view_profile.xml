@@ -163,7 +163,7 @@
                 android:layout_height="1dp"
                 android:background="@color/divider" />
 
-            <!-- 扫码 / 短信登录的用户：绑定一次学号密码，这三条通道就都能静默续期 -->
+            <!-- 扫码/短信登录的用户：学校新规下密码登录要扫码+人脸，这里改为直达微信扫码授权 -->
             <LinearLayout
                 android:id="@+id/btnBindPwd"
                 android:layout_width="match_parent"
@@ -187,7 +187,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="绑定学号密码"
+                        android:text="微信扫码授权登录"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />
 
@@ -197,7 +197,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:lineSpacingExtra="2dp"
-                        android:text="登录一次即可，之后短信/扫码通道也能自动续期"
+                        android:text="「江科」公众号已绑定并完成实人认证后，扫码点确认即可登录"
                         android:textColor="@color/text_hint"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -205,7 +205,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:contentDescription="绑定学号密码"
+                    android:contentDescription="微信扫码授权登录"
                     android:src="@drawable/ic_arrow_right"
                     android:tint="@color/text_hint" />
             </LinearLayout>

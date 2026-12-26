@@ -16,12 +16,18 @@ public class KeepAliveReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         Store.init(context);
         final String action = intent == null ? "" : String.valueOf(intent.getAction());
-        // 开机/重启后闹钟会被系统清掉，这里补装一次
+        // 开机/重启/覆盖安装后闹钟会被系统清掉，这里补装一次
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
-                || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
+                || "android.intent.action.QUICKBOOT_POWERON".equals(action)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             KeepAlive.schedule(context);
             // 小组件的零点刷新闹钟同样会被清掉，顺手补排
             WidgetTick.schedule(context);
+        }
+        // 解锁时也补一次续期：部分 ROM 会把后台闹钟拖死，靠用户拿起手机这一下兜底
+        if (Intent.ACTION_USER_PRESENT.equals(action)
+                && System.currentTimeMillis() - Store.getLong("keepalive_at", 0) < 5 * 60 * 1000L) {
+            return;
         }
         if (!Jxut.isLoggedIn()) {
             return;

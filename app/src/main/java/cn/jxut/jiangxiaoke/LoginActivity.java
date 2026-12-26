@@ -53,9 +53,6 @@ public class LoginActivity extends AppCompatActivity {
     /** 手机号通道的日志标签：这条链路看不见网页，出问题只能靠 logcat 还原现场 */
     private static final String TAG = "JXK-SMS";
 
-    /** 「我的」页补绑学号密码：置 true 时不恢复已有会话，直接给账号页签 */
-    public static final String EXTRA_BIND = "extra_bind";
-
     private static final int TAB_ACCOUNT = 0;
     private static final int TAB_SMS = 1;
     private static final int TAB_QR = 2;
@@ -92,7 +89,8 @@ public class LoginActivity extends AppCompatActivity {
     private MaterialButton qrSave;
     private TextView webFallback;
 
-    private int currentTab = TAB_ACCOUNT;
+    /** -1 表示还没应用过页签：布局初始是账号面板，onCreate 里统一按推荐通道重设 */
+    private int currentTab = -1;
     /** 用户已经自己选过通道：后台探测回来后别再替他切回扫码页 */
     private boolean tabPickedByUser;
     private boolean busy = false;
@@ -161,13 +159,11 @@ public class LoginActivity extends AppCompatActivity {
         tabQr.setOnClickListener(v -> { tabPickedByUser = true; selectTab(TAB_QR); });
         webFallback.setOnClickListener(v -> openWebLogin());
 
-        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_BIND, false)) {
-            // 从「我的」进来补绑学号密码：这次不恢复会话，直接停在账号页签。
-            // 绑上之后，手机号/扫码通道失效也能像密码通道一样静默续期。
-            Toast.makeText(this, "登录一次即完成绑定，之后会话过期会自动续期", Toast.LENGTH_LONG).show();
-        } else {
-            restoreSessionIfPossible();
-        }
+        // 学校 2026-07 起账号密码、手机号登录都要求微信扫码+人脸实名验证；
+        // 扫码登录在“江科”公众号已绑定并完成实人认证后只需微信里点“确认授权”，
+        // 所以默认停在扫码页签，恢复会话/上次通道的代码随后会按需切走。
+        selectTab(TAB_QR);
+        restoreSessionIfPossible();
     }
 
     /**
@@ -260,7 +256,17 @@ public class LoginActivity extends AppCompatActivity {
                     + "，正在自动发送验证码；收到后填最新那条即可");
         } else if (Session.RESUME_QR.equals(mode)) {
             selectTab(TAB_QR);
-            showError("上次是微信扫码登录，扫一下上面的码就能继续");
+            if (Session.autoLoginNeedsFace()) {
+                showError("学校已启用微信扫码+人脸实名验证，密码无法自动重登，请扫码登录");
+            } else {
+                showError("上次是微信扫码登录，扫一下上面的码就能继续");
+            }
+        } else if (Session.RESUME_AUTO.equals(mode)) {
+            selectTab(TAB_ACCOUNT);
+        } else {
+            // 新规下没有可自动恢复的通道：默认扫码（江科公众号已绑定时只需确认授权）
+            selectTab(TAB_QR);
+            showError("学校已启用微信扫码+人脸实名验证，推荐用微信扫码登录");
         }
     }
 
@@ -398,7 +404,10 @@ public class LoginActivity extends AppCompatActivity {
             final Jxut.Result fr = result;
             boolean credSaved = false;
             boolean recorded = false;
-            if (fr.ok) {
+            if (fr.needsFace) {
+                // 学校新规：密码提交后被“微信扫码+人脸实名验证”页拦住，机器过不去
+                Session.markAutoLoginNeedsFace();
+            } else if (fr.ok) {
                 // 服务端把表单收下、302 离开登录页，只能说明「凭据没被判错」。
                 // 换票那一步没成的话会话并没有真的立起来，而 v2.8.2 起登录标志一旦写上去
                 // 就不会再被软失效摘掉——一个假的「已登录」会一直挂着。所以先探一次再落标志。
@@ -414,7 +423,8 @@ public class LoginActivity extends AppCompatActivity {
                 // 拿来否决一次服务端已经接受的登录。
                 if (vp.form) {
                     fr.ok = false;
-                    fr.message = "登录提交成功但会话没建立，请再试一次";
+                    fr.message = "学校已启用微信扫码+人脸实名验证，请切换到「扫码」页签登录";
+                    Session.markAutoLoginNeedsFace();
                 } else {
                     Jxut.saveSession(vp.ok && !vp.sid.isEmpty() ? vp.sid : sid,
                             vp.ok ? vp.name : "");
@@ -423,6 +433,8 @@ public class LoginActivity extends AppCompatActivity {
             }
             if (fr.ok && recorded) {
                 Store.put("last_sid", sid);
+                // 这次密码登录没过人脸验证，说明当前环境还能走密码静默重登
+                Session.clearAutoLoginNeedsFace();
                 // 记通道 + 装续期闹钟：三条通道共用同一套长期登录能力
                 Session.onLoggedIn(LoginActivity.this, Session.PWD, null);
                 // 留一份加密凭据：会话滑动过期后靠它自动换新会话，用户不用反复登录。
@@ -446,9 +458,15 @@ public class LoginActivity extends AppCompatActivity {
                     }
                     finish();
                 } else {
-                    showError(fr.message);
                     codeInput.setText("");
-                    loadCaptcha();
+                    if (fr.needsFace || (fr.message != null && fr.message.contains("人脸"))) {
+                        // 先切页签再写提示：selectTab 内部会 hideError
+                        selectTab(TAB_QR);
+                        showError(fr.message);
+                    } else {
+                        showError(fr.message);
+                        loadCaptcha();
+                    }
                 }
             });
         }).start();
@@ -522,6 +540,23 @@ public class LoginActivity extends AppCompatActivity {
         return "javascript:(function(){return document.getElementById('fm1')?'form':'other';})()";
     }
 
+    /** 页面可见文字（前 4000 字），用来辨认学校新加的“微信扫码+人脸实名验证”页 */
+    static String pageTextJs() {
+        return "javascript:(function(){return (((document.body&&document.body.innerText)||'')).slice(0,4000);})()";
+    }
+
+    /** evaluateJavascript 回调给的是 JSON 编码后的结果 */
+    static String decodeJsText(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        try {
+            return new org.json.JSONArray("[" + raw + "]").getString(0);
+        } catch (Exception e) {
+            return raw;
+        }
+    }
+
     /**
      * 页面加载完先问一句「你是登录表单吗」，再决定接下来干什么。
      *
@@ -535,13 +570,8 @@ public class LoginActivity extends AppCompatActivity {
         v.evaluateJavascript(pageKindJs(), kind -> {
             boolean isForm = kind != null && kind.contains("form");
             Log.d(TAG, "web settled " + url + " form=" + isForm + " try=" + attempt);
-            if (!isForm && attempt < 3) {
-                // 网关的挑战页/跳转壳会先来一版没有表单的页面，给它几拍
-                ui.postDelayed(() -> onWebSettled(v, url, attempt + 1), 800);
-                return;
-            }
-            smsWebReady = isForm;
             if (isForm) {
+                smsWebReady = true;
                 if (pendingJs != null) {
                     String js = pendingJs;
                     pendingJs = null;
@@ -552,8 +582,23 @@ public class LoginActivity extends AppCompatActivity {
                 }
                 return;
             }
-            // 没有登录表单：WebView 里本来就有有效会话。别让用户白输一遍码，直接收下。
-            adoptExistingSession();
+            // 不是登录表单：先看是不是学校新加的“扫码+人脸”核验页，不能当已有会话收下
+            v.evaluateJavascript(pageTextJs(), raw -> {
+                String text = decodeJsText(raw);
+                Log.d(TAG, "web not form " + url + " textLen=" + text.length());
+                if (Jxut.needsFaceVerify(url, text)) {
+                    onFaceVerifyRequired();
+                    return;
+                }
+                smsWebReady = false;
+                if (attempt < 3) {
+                    // 网关的挑战页/跳转壳会先来一版没有表单的页面，给它几拍
+                    ui.postDelayed(() -> onWebSettled(v, url, attempt + 1), 800);
+                    return;
+                }
+                // 没有登录表单也没有人脸字样：WebView 里本来就有有效会话，直接收下
+                adoptExistingSession();
+            });
         });
     }
 
@@ -583,6 +628,25 @@ public class LoginActivity extends AppCompatActivity {
                 giveUpOnWebSms();
             });
         }, "sms-adopt").start();
+    }
+
+    /**
+     * 学校 2026-07 新规：账号/短信提交后要微信扫码+人脸实名验证。
+     * 机器过不去这一步，别把那页当“已登录”，直接引导去「扫码」页签
+     * （江科公众号已绑定时扫码只需要在微信里点“确认授权”）。
+     */
+    private void onFaceVerifyRequired() {
+        Session.markAutoLoginNeedsFace();
+        pendingJs = null;
+        smsLoginPending = false;
+        Log.i(TAG, "school requires wechat qr + face verification");
+        runOnUiThread(() -> {
+            setBusy(false, smsLogin, getString(R.string.login_button));
+            smsSend.setEnabled(true);
+            smsSend.setText(R.string.login_send_code);
+            selectTab(TAB_QR);
+            showError(getString(R.string.login_face_required));
+        });
     }
 
     /** 网页这条路彻底走不通了，把话说清楚并把出口指出来 */
@@ -899,8 +963,21 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
             Log.d(TAG, "no banner at " + url + ", probe session");
-            syncWebCookiesToNative();
-            probeAfterWebLogin(0);
+            // 页面没报错也可能是学校新加的“扫码+人脸”核验页：先认一下再探会话
+            if (smsWeb != null) {
+                final String curUrl = smsWeb.getUrl() == null ? "" : smsWeb.getUrl();
+                smsWeb.evaluateJavascript(pageTextJs(), raw -> {
+                    if (Jxut.needsFaceVerify(curUrl, decodeJsText(raw))) {
+                        onFaceVerifyRequired();
+                    } else {
+                        syncWebCookiesToNative();
+                        probeAfterWebLogin(0);
+                    }
+                });
+            } else {
+                syncWebCookiesToNative();
+                probeAfterWebLogin(0);
+            }
         });
     }
 
@@ -933,14 +1010,7 @@ public class LoginActivity extends AppCompatActivity {
         smsWeb.evaluateJavascript("javascript:(function(){"
                 + "var e=document.getElementById('errorBanner');"
                 + "return (e&&e.classList.contains('visible'))?e.textContent.trim():'';"
-                + "})()", value -> {
-            String msg = "";
-            try {
-                msg = new org.json.JSONArray("[" + value + "]").getString(0);
-            } catch (Exception ignored) {
-            }
-            cb.onText(msg == null ? "" : msg);
-        });
+                + "})()", value -> cb.onText(decodeJsText(value).trim()));
     }
 
     /**
@@ -973,13 +1043,27 @@ public class LoginActivity extends AppCompatActivity {
                         syncWebCookiesToNative();
                         probeAfterWebLogin(attempt + 1);
                     }, 900);
+                } else if (smsWeb != null) {
+                    // 三拍后仍没会话：最后一查是不是被“扫码+人脸”核验页挡住了
+                    final String curUrl = smsWeb.getUrl() == null ? "" : smsWeb.getUrl();
+                    smsWeb.evaluateJavascript(pageTextJs(), raw -> {
+                        if (Jxut.needsFaceVerify(curUrl, decodeJsText(raw))) {
+                            onFaceVerifyRequired();
+                        } else {
+                            showSmsNotDone();
+                        }
+                    });
                 } else {
-                    smsLoginPending = false;
-                    setBusy(false, smsLogin, getString(R.string.login_button));
-                    readSmsError("登录没完成，请重试；反复失败请改用网页登录");
+                    showSmsNotDone();
                 }
             });
         }).start();
+    }
+
+    private void showSmsNotDone() {
+        smsLoginPending = false;
+        setBusy(false, smsLogin, getString(R.string.login_button));
+        readSmsError("登录没完成，请重试；反复失败请改用网页登录");
     }
 
     private void readSmsError(String fallback) {

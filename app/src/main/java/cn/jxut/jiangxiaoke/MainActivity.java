@@ -487,6 +487,8 @@ public class MainActivity extends AppCompatActivity {
                     status.setText("登录已过期 · 扫码无法自动续期，点此重新扫码");
                 } else if (Session.RESUME_SMS.equals(mode)) {
                     status.setText("登录已过期 · 点此填验证码继续");
+                } else if (Session.autoLoginNeedsFace()) {
+                    status.setText("登录已过期 · 学校要求扫码+人脸，点此重新扫码");
                 } else if (Credential.has()) {
                     status.setText("正在自动恢复登录…");
                 } else {
@@ -503,6 +505,8 @@ public class MainActivity extends AppCompatActivity {
                 status.setText("会话已过期 · 点此填验证码继续");
             } else if (Session.RESUME_QR.equals(mode)) {
                 status.setText("会话已过期 · 点此扫码继续");
+            } else if (Session.autoLoginNeedsFace()) {
+                status.setText("会话已过期 · 学校要求扫码+人脸，点此重新扫码");
             } else if (!Cookies.all().isEmpty()) {
                 // 有 Cookie 但原生探针未通过：多半是校方令牌随门户刷新而轮换，进一次门户即可认领
                 status.setText("点此进入门户同步登录");
@@ -2535,12 +2539,10 @@ public class MainActivity extends AppCompatActivity {
         });
         v.findViewById(R.id.btnLogin).setOnClickListener(x ->
                 startActivity(new Intent(this, LoginActivity.class)));
-        // 补绑学号密码：这次不进「恢复会话」的快捷路径，直接把账号页签摆出来登录一次
-        v.findViewById(R.id.btnBindPwd).setOnClickListener(x -> {
-            Intent i = new Intent(this, LoginActivity.class);
-            i.putExtra(LoginActivity.EXTRA_BIND, true);
-            startActivity(i);
-        });
+        // 学校 2026-07 起密码登录要微信扫码+人脸实名：这里不再引导绑定密码，
+        // 改为打开登录页（默认就是「微信扫码」页签）
+        v.findViewById(R.id.btnBindPwd).setOnClickListener(x ->
+                startActivity(new Intent(this, LoginActivity.class)));
         v.findViewById(R.id.btnLogout).setOnClickListener(x -> {
             if (!Jxut.isLoggedIn()) {
                 toast("当前未登录");
@@ -2618,25 +2620,27 @@ public class MainActivity extends AppCompatActivity {
             bind.setVisibility(View.GONE);
             bindDivider.setVisibility(View.GONE);
         } else if (Credential.has()) {
-            keepSub.setText("已保存本机凭据（系统密钥库加密）· 三条通道都能自动续期");
+            keepSub.setText(Session.autoLoginNeedsFace()
+                    ? "已保存学号密码（系统密钥库加密）· 学校新规需微信扫码+人脸，自动重登已暂停"
+                    : "已保存学号密码（系统密钥库加密）· 密码登录需按学校要求扫码+人脸验证");
             bind.setVisibility(View.GONE);
             bindDivider.setVisibility(View.GONE);
         } else {
-            // 短信/扫码登录的用户没有密码可存，说明白「已经记住了什么」和「还能再省哪一步」
+            // 学校新规：密码/短信登录要扫码+人脸；扫码登录在公众号已绑定时只需确认授权
             if (Session.SMS.equals(ch) && Session.hasPhone()) {
                 keepSub.setText("已记住手机号 " + Session.maskPhone(Session.phone())
-                        + " · 会话过期后自动发码，填一下就能继续");
+                        + " · 会话过期后自动发码（学校新规可能需微信扫脸）");
             } else if (Session.QR.equals(ch)) {
-                keepSub.setText("扫码无法自动重放 · 会话过期后直接出二维码，扫一下即可");
+                keepSub.setText("微信扫码登录 · 「江科」公众号已绑定并实人认证后，过期再扫一次点确认即可");
             } else {
-                keepSub.setText("登录一次即可自动续期，不必反复输密码");
+                keepSub.setText("学校已启用微信扫码+人脸实名验证 · 推荐用微信扫码登录");
             }
             bind.setVisibility(View.VISIBLE);
             bindDivider.setVisibility(View.VISIBLE);
             TextView bindSub = profileView.findViewById(R.id.bindPwdSub);
-            bindSub.setText(Session.SMS.equals(ch) || Session.QR.equals(ch)
-                    ? "登录一次，之后" + (Session.SMS.equals(ch) ? "短信" : "扫码") + "通道也能静默续期"
-                    : "绑定后会话过期可静默重登，不用再输验证码");
+            bindSub.setText(Session.QR.equals(ch)
+                    ? "过期时打开「微信扫码」，扫一下点「确认授权」即可"
+                    : "点这里打开「微信扫码」授权登录，无需每次刷脸");
         }
         TextView ver = profileView.findViewById(R.id.aboutVersion);
         ver.setText("v" + versionName());

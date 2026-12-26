@@ -40,8 +40,33 @@ public final class Jxut {
 
     public static final class Result {
         public boolean ok;
+        /** 学校 2026-07 起对账号密码登录要求“微信扫码+人脸实名验证”，提交成功后不再直接发会话 */
+        public boolean needsFace;
         public String message = "";
         public String finalUrl = "";
+    }
+
+    /**
+     * 认出学校统一身份认证新增的“微信扫码+人脸实名验证”中间页。
+     *
+     * <p>学校信息处 2026-07-08 的通知：账号登录改成“学号/工号 + 密码 + 人脸验证”，
+     * 密码提交成功后服务端不给会话，而是返回一个要微信扫码刷脸的页面；手机号登录同理。
+     * 这一页不在 /sso/auth 登录页面上，不能当成登录成功，也不能靠 OCR 自动重登。</p>
+     *
+     * <p>没有固定 HTML 结构可依赖（学校随时可能改版），所以按可见文案认：出现“人脸、
+     * 刷脸、实人、实名认证、活体”等字样；或者已经从 /sso/auth 跳走、页面又要求微信扫一扫。</p>
+     */
+    public static boolean needsFaceVerify(String url, String body) {
+        String b = body == null ? "" : body;
+        String u = url == null ? "" : url;
+        if (b.contains("人脸") || b.contains("刷脸") || b.contains("实人") || b.contains("活体")
+                || b.contains("实名认证") || b.contains("实名验证")) {
+            return true;
+        }
+        if (u.isEmpty() || u.contains("/sso/auth")) {
+            return false;
+        }
+        return b.contains("微信") && (b.contains("扫一扫") || b.contains("扫码"));
     }
 
     /**
@@ -88,6 +113,13 @@ public final class Jxut {
 
         Http.Resp r = Http.postForm(LOGIN, form, null);
         result.finalUrl = r.url == null ? "" : r.url;
+
+        if (needsFaceVerify(result.finalUrl, r.body)) {
+            result.ok = false;
+            result.needsFace = true;
+            result.message = "学校已启用微信扫码+人脸实名验证，请切换到「扫码」页签登录";
+            return result;
+        }
 
         String url = result.finalUrl;
         if (url.contains("/sso/auth")) {

@@ -43,8 +43,20 @@ public final class KeepAlive {
                 return;
             }
             long at = System.currentTimeMillis() + INTERVAL_MS;
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx));
-            Log.i(TAG, "keep-alive scheduled in " + (INTERVAL_MS / 60000) + " min");
+            boolean exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                    || am.canScheduleExactAlarms();
+            PendingIntent pi = pi(ctx);
+            try {
+                if (exact) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                }
+            } catch (SecurityException e) {
+                // 精确闹钟权限被系统收回时退回普通 Doze 闹钟，别让续期整条链断掉
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            }
+            Log.i(TAG, "keep-alive scheduled in " + (INTERVAL_MS / 60000) + " min exact=" + exact);
         } catch (Exception e) {
             Log.w(TAG, "schedule failed: " + e);
         }

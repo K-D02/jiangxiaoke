@@ -30,6 +30,8 @@ public final class Session {
 
     private static final String KEY_CHANNEL = "login_channel";
     private static final String KEY_TEL = "login_tel";
+    /** 学校要求“微信扫码+人脸实名验证”后才能登录，静默重登过不去，别再每 15 分钟白试 */
+    private static final String KEY_AUTO_FACE = "auto_login_face_required";
 
     private Session() {
     }
@@ -111,12 +113,30 @@ public final class Session {
         return RESUME_NONE;
     }
 
+    public static boolean autoLoginNeedsFace() {
+        return Store.getBool(KEY_AUTO_FACE, false);
+    }
+
+    public static void markAutoLoginNeedsFace() {
+        Store.putBool(KEY_AUTO_FACE, true);
+    }
+
+    public static void clearAutoLoginNeedsFace() {
+        Store.remove(KEY_AUTO_FACE);
+    }
+
     /** 本机当前该走哪条：开关关掉就一律不替用户做主 */
     public static String resumeMode() {
         if (!Credential.enabled()) {
             return RESUME_NONE;
         }
-        return resumeMode(channel(), Credential.has(), hasPhone());
+        boolean pwd = Credential.has() && !autoLoginNeedsFace();
+        String mode = resumeMode(channel(), pwd, hasPhone());
+        if (autoLoginNeedsFace() && RESUME_AUTO.equals(mode)) {
+            // 密码自动重登会被学校的人脸验证拦住，退回扫码页——公众号已绑定时扫码只需点确认
+            return RESUME_QR;
+        }
+        return mode;
     }
 
     /** 主动退出登录：这些都该跟着一起消失，否则「退出」只是把首页的标志摘掉 */

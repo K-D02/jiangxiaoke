@@ -43,7 +43,9 @@ public final class AutoLogin {
     }
 
     public static boolean allowed() {
-        return Credential.autoLoginAllowed();
+        // 学校新规：密码登录要微信扫码+人脸实名。撞过一次就不再自动试，
+        // 否则每个保活周期都白跑一轮验证码 OCR
+        return Credential.autoLoginAllowed() && !Session.autoLoginNeedsFace();
     }
 
     /** 后台线程执行，回调也在后台线程 —— 调用方自己切 UI */
@@ -118,7 +120,8 @@ public final class AutoLogin {
             return true;
         }
         return msg.contains("网络") || msg.contains("异常") || msg.contains("超时")
-                || msg.contains("取不到验证码") || msg.contains("识别不出来");
+                || msg.contains("取不到验证码") || msg.contains("识别不出来")
+                || msg.contains("人脸") || msg.contains("实名");
     }
 
     /** @return { "ok" | "fail" | "fatal", 说明 } */
@@ -142,6 +145,11 @@ public final class AutoLogin {
                 List<String> codes = CaptchaText.variants(raw);
                 for (String code : codes) {
                     Jxut.Result r = Jxut.login(sid, pwd, code);
+                    if (r.needsFace) {
+                        // 学校要求微信扫码+人脸实名：机器过不去，直接停手让人来扫码
+                        Session.markAutoLoginNeedsFace();
+                        return new String[]{"fail", "学校已启用微信扫码+人脸实名验证，无法自动登录，请用「微信扫码」登录"};
+                    }
                     if (r.ok) {
                         Jxut.Probe p = Jxut.probe();
                         if (!p.ok) {
@@ -149,11 +157,13 @@ public final class AutoLogin {
                             p = Jxut.probe();
                         }
                         if (p.ok) {
+                            Session.clearAutoLoginNeedsFace();
                             Jxut.saveSession(p.sid.isEmpty() ? sid : p.sid, p.name);
                             return new String[]{"ok", "登录已自动续期"};
                         }
-                        last = "登录通过但会话没建立";
-                        continue;
+                        // 表单被收下却没给会话：多半就是被新的扫码+人脸页拦住了
+                        Session.markAutoLoginNeedsFace();
+                        return new String[]{"fail", "登录提交后会话没建立：学校可能要求微信扫码+人脸实名验证，请用「微信扫码」登录"};
                     }
                     last = r.message == null ? "" : r.message;
                     // 密码错了就是密码改了，再试只会把账号试锁
