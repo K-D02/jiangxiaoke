@@ -108,6 +108,26 @@ public final class SeatStore {
         return false;
     }
 
+    /**
+     * 自动清理已到期的座位记录（到期时间 <= now），返回删掉了几条。
+     * 到期后记录不再保留在首页，也不会再参与提醒排序；有变化才落盘。
+     */
+    public static int pruneExpired(long now) {
+        List<Seat> all = load();
+        int before = all.size();
+        java.util.Iterator<Seat> it = all.iterator();
+        while (it.hasNext()) {
+            if (it.next().expireAt <= now) {
+                it.remove();
+            }
+        }
+        int removed = before - all.size();
+        if (removed > 0) {
+            save(all);
+        }
+        return removed;
+    }
+
     /** 还没提醒、还没到期的预约数（设置页摘要用） */
     public static int pendingCount(Context ctx, long now) {
         if (ctx != null) {

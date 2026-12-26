@@ -28,6 +28,10 @@ public class NotifyReceiver extends BroadcastReceiver {
         } else if (NotifyScheduler.ACTION_SEAT.equals(action)) {
             handleSeat(app);
             NotifyScheduler.scheduleSeat(app);
+        } else if (NotifyScheduler.ACTION_SEAT_CLEAN.equals(action)) {
+            // 座位到期：删掉过期记录，并把清理/提醒闹钟排到下一条
+            SeatStore.pruneExpired(System.currentTimeMillis());
+            NotifyScheduler.scheduleSeat(app);
         }
     }
 
@@ -115,10 +119,12 @@ public class NotifyReceiver extends BroadcastReceiver {
     }
 
     private void handleSeat(Context app) {
+        long now = System.currentTimeMillis();
+        // 到期的记录先删掉：闹钟被系统拖过到期点时不补发提醒，首页也不再留「已过期」
+        SeatStore.pruneExpired(now);
         if (!NotifyPrefs.isSeatEnabled(app)) {
             return;
         }
-        long now = System.currentTimeMillis();
         List<SeatStore.Seat> all = SeatStore.load();
         boolean changed = false;
         for (SeatStore.Seat s : all) {

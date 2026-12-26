@@ -73,8 +73,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#B3FFFFFF</item>
-        <item name="jx_glass_stroke">#260F172A</item>
+        <item name="jx_glass">#8CFFFFFF</item>
+        <item name="jx_glass_stroke">#59FFFFFF</item>
         <item name="jx_nav_active">#FF2757C4</item>
         <item name="jx_nav_indicator">#1F2757C4</item>
     </style>
@@ -151,8 +151,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#B3FFFFFF</item>
-        <item name="jx_glass_stroke">#260F172A</item>
+        <item name="jx_glass">#8CFFFFFF</item>
+        <item name="jx_glass_stroke">#59FFFFFF</item>
         <item name="jx_nav_active">#FF1F8A62</item>
         <item name="jx_nav_indicator">#1F1F8A62</item>
     </style>
@@ -229,8 +229,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#B3FFFFFF</item>
-        <item name="jx_glass_stroke">#260F172A</item>
+        <item name="jx_glass">#8CFFFFFF</item>
+        <item name="jx_glass_stroke">#59FFFFFF</item>
         <item name="jx_nav_active">#FFD4612A</item>
         <item name="jx_nav_indicator">#1FD4612A</item>
     </style>
@@ -307,8 +307,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#B3FFFFFF</item>
-        <item name="jx_glass_stroke">#260F172A</item>
+        <item name="jx_glass">#8CFFFFFF</item>
+        <item name="jx_glass_stroke">#59FFFFFF</item>
         <item name="jx_nav_active">#FFC64A7B</item>
         <item name="jx_nav_indicator">#1FC64A7B</item>
     </style>
@@ -385,8 +385,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#B3FFFFFF</item>
-        <item name="jx_glass_stroke">#260F172A</item>
+        <item name="jx_glass">#8CFFFFFF</item>
+        <item name="jx_glass_stroke">#59FFFFFF</item>
         <item name="jx_nav_active">#FF0E7A84</item>
         <item name="jx_nav_indicator">#1F0E7A84</item>
     </style>
@@ -463,8 +463,8 @@
         <item name="jx_course_4_bar">#FFA691F0</item>
         <item name="jx_course_5_fill">#FF14313A</item>
         <item name="jx_course_5_bar">#FF4FC3D9</item>
-        <item name="jx_glass">#D91A212D</item>
-        <item name="jx_glass_stroke">#33FFFFFF</item>
+        <item name="jx_glass">#991A212D</item>
+        <item name="jx_glass_stroke">#4DFFFFFF</item>
         <item name="jx_nav_active">#FF8FB0FF</item>
         <item name="jx_nav_indicator">#1F7FA3FF</item>
     </style>
@@ -509,6 +509,17 @@
         <item name="android:letterSpacing">0</item>
         <item name="android:textAllCaps">false</item>
         <item name="cornerRadius">14dp</item>
+    </style>
+
+    <!-- 底栏文字：收窄后图标与文字各缩一档，两字中文不换行 -->
+    <style name="TextAppearance.Jx.Nav" parent="">
+        <item name="android:textSize">10sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.Jx.Nav.Active" parent="TextAppearance.Jx.Nav">
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- 字阶：标题 / 卡片标题 / 正文 / 辅助 / 微 -->

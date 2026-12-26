@@ -27,6 +27,8 @@ public final class NotifyScheduler {
     public static final String ACTION_CLASS = "cn.jxut.jiangxiaoke.NOTIFY_CLASS";
     public static final String ACTION_DAILY = "cn.jxut.jiangxiaoke.NOTIFY_DAILY";
     public static final String ACTION_SEAT = "cn.jxut.jiangxiaoke.NOTIFY_SEAT";
+    /** 座位到期时刻的清理闹钟：把过期记录从本地删掉 */
+    public static final String ACTION_SEAT_CLEAN = "cn.jxut.jiangxiaoke.NOTIFY_SEAT_CLEAN";
 
     static final String EXTRA_AT = "at";
     static final String EXTRA_START_AT = "start_at";
@@ -40,6 +42,7 @@ public final class NotifyScheduler {
     static final int REQ_CLASS = 7201;
     static final int REQ_DAILY = 7202;
     static final int REQ_SEAT = 7203;
+    static final int REQ_SEAT_CLEAN = 7204;
 
     /** 每日「今日课程」通知时间：早上 7:00 */
     public static final int DAILY_HOUR = 7;
@@ -228,12 +231,30 @@ public final class NotifyScheduler {
 
     static void scheduleSeat(Context ctx) {
         Context app = ctx.getApplicationContext();
-        if (!NotifyPrefs.isSeatEnabled(app)) {
-            cancel(app, REQ_SEAT, ACTION_SEAT);
-            return;
-        }
         try {
             long now = System.currentTimeMillis();
+            // 过期的座位记录随手清掉，首页只留还要用到的预约
+            SeatStore.pruneExpired(now);
+
+            // 到期清理闹钟：不管提醒开关开没开，到点都自动删除过期记录。
+            // 排在最近一条到期记录之后 1 秒，触发后再排下一条。
+            long nextExpire = -1;
+            for (SeatStore.Seat s : SeatStore.load()) {
+                if (s.expireAt > now && (nextExpire < 0 || s.expireAt < nextExpire)) {
+                    nextExpire = s.expireAt;
+                }
+            }
+            if (nextExpire > 0) {
+                Intent clean = new Intent(app, NotifyReceiver.class).setAction(ACTION_SEAT_CLEAN);
+                setAlarm(app, REQ_SEAT_CLEAN, nextExpire + 1000L, clean);
+            } else {
+                cancel(app, REQ_SEAT_CLEAN, ACTION_SEAT_CLEAN);
+            }
+
+            if (!NotifyPrefs.isSeatEnabled(app)) {
+                cancel(app, REQ_SEAT, ACTION_SEAT);
+                return;
+            }
             long best = -1;
             for (SeatStore.Seat s : SeatStore.load()) {
                 if (s.reminded || s.expireAt <= now) {

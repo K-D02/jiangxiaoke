@@ -68,6 +68,15 @@ public class MainActivity extends BaseActivity {
     private View expressView;
     private View profileView;
 
+    /** 首页座位列表：到点自动刷新，把刚过期的记录从界面上拿掉（落盘删除由清理闹钟负责） */
+    private final android.os.Handler seatUiHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable seatExpiryTick = () -> {
+        if (homeView != null) {
+            refreshHome();
+        }
+    };
+
     private int week;
     private TimetableView timetable;
     private List<Course> scheduleList = new ArrayList<>();
@@ -355,6 +364,7 @@ public class MainActivity extends BaseActivity {
     protected void onPause() {
         // 离开前台就停掉定时器，后台交给 KeepAlive 的闹钟，别让两条链路同时跑
         keepHandler.removeCallbacks(keepTick);
+        seatUiHandler.removeCallbacks(seatExpiryTick);
         super.onPause();
     }
 
@@ -485,8 +495,8 @@ public class MainActivity extends BaseActivity {
     }
 
     private static final String STATE_TAB = "jx_selected_tab";
-    /** 悬浮导航（66dp 高 + 14dp 底距 + 阴影）覆盖的高度，滚动内容底部要留出来 */
-    private static final int FLOATING_NAV_INSET_DP = 92;
+    /** 悬浮导航（54dp 高 + 12dp 底距 + 阴影）覆盖的高度，滚动内容底部要留出来 */
+    private static final int FLOATING_NAV_INSET_DP = 80;
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
@@ -780,18 +790,30 @@ public class MainActivity extends BaseActivity {
         openWeb(PortalApi.url("/tsg/homeWx/1"), "图书馆预约");
     }
 
-    /** 首页图书馆卡片里的座位到期记录列表 */
+    /** 首页图书馆卡片里的座位到期记录列表（已到期的记录自动删除，不再显示「已过期」） */
     private void bindHomeSeats() {
         if (homeView == null) {
             return;
         }
+        SeatStore.pruneExpired(System.currentTimeMillis());
         LinearLayout seatList = homeView.findViewById(R.id.homeSeatList);
         if (seatList == null) {
             return;
         }
         seatList.removeAllViews();
+        seatUiHandler.removeCallbacks(seatExpiryTick);
         List<SeatStore.Seat> all = SeatStore.load();
         long now = System.currentTimeMillis();
+        // 记下最近一条到期时刻：到点时首页自己刷一次，过期的记录立刻从列表消失
+        long nextExpire = -1;
+        for (SeatStore.Seat s : all) {
+            if (s.expireAt > now && (nextExpire < 0 || s.expireAt < nextExpire)) {
+                nextExpire = s.expireAt;
+            }
+        }
+        if (nextExpire > 0) {
+            seatUiHandler.postDelayed(seatExpiryTick, Math.max(100L, nextExpire - now + 300L));
+        }
         float d = getResources().getDisplayMetrics().density;
         if (all.isEmpty()) {
             TextView empty = new TextView(this);

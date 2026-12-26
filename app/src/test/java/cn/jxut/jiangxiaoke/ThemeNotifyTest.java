@@ -7,8 +7,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.view.ContextThemeWrapper;
@@ -24,6 +26,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlarmManager;
 import org.robolectric.shadows.ShadowNotificationManager;
 
 import java.util.ArrayList;
@@ -188,10 +191,14 @@ public class ThemeNotifyTest {
         Context blue = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe);
         int glass = ThemeKit.attrColor(blue, R.attr.jx_glass);
         int stroke = ThemeKit.attrColor(blue, R.attr.jx_glass_stroke);
-        // 默认主题也是半透明玻璃 + 带透明度的细描边，不再是一块不透明白胶囊
-        assertEquals(0xB3FFFFFF, glass);
-        assertTrue("默认主题导航玻璃应半透明", (glass >>> 24) < 0xFF);
-        assertEquals(0x260F172A, stroke);
+        // 默认主题也是真正的半透明清透玻璃（55% 白）+ 35% 白色亮边，不再是一块不透明白胶囊
+        assertEquals(0x8CFFFFFF, glass);
+        assertTrue("默认主题导航玻璃应半透明", (glass >>> 24) <= 0x99);
+        assertEquals(0x59FFFFFF, stroke);
+        // 深色主题同步更通透：约 60% 深灰 + 30% 白亮边
+        Context dark = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
+        assertEquals(0x991A212D, ThemeKit.attrColor(dark, R.attr.jx_glass));
+        assertEquals(0x4DFFFFFF, ThemeKit.attrColor(dark, R.attr.jx_glass_stroke));
     }
 
     @Test
@@ -403,6 +410,75 @@ public class ThemeNotifyTest {
 
         // 已过期的座位不计入待提醒
         assertEquals(0, SeatStore.pendingCount(app, now + 2 * 60 * 60_000L));
+    }
+
+    @Test
+    public void expiredSeatRecordsArePrunedAndCleanupAlarmScheduled() {
+        long now = System.currentTimeMillis();
+        SeatStore.add(app, "已过期", now - 1000);
+        SeatStore.add(app, "正好到期", now);
+        SeatStore.add(app, "还在用", now + 60 * 60_000L);
+        // 到期的（含正好到期）自动删，未到期的保留
+        assertEquals(2, SeatStore.pruneExpired(now));
+        assertEquals(1, SeatStore.load().size());
+        assertEquals("还在用", SeatStore.load().get(0).place);
+        assertEquals(0, SeatStore.pruneExpired(now));
+
+        // 排程：到期清理闹钟排在到期时刻后 1 秒，同时照排到期前 15 分钟提醒
+        NotifyScheduler.rescheduleAll(app);
+        ShadowAlarmManager sam = Shadows.shadowOf((AlarmManager) app.getSystemService(Context.ALARM_SERVICE));
+        boolean clean = false;
+        boolean remind = false;
+        long expectCleanAt = now + 60 * 60_000L + 1000L;
+        for (ShadowAlarmManager.ScheduledAlarm a : sam.getScheduledAlarms()) {
+            if (a.operation == null) {
+                continue;
+            }
+            Intent saved = Shadows.shadowOf(a.operation).getSavedIntent();
+            if (saved == null) {
+                continue;
+            }
+            if (NotifyScheduler.ACTION_SEAT_CLEAN.equals(saved.getAction())) {
+                clean = true;
+                assertTrue("清理闹钟应在到期后触发，实际差 " + (a.triggerAtTime - expectCleanAt),
+                        Math.abs(a.triggerAtTime - expectCleanAt) < 2000L);
+            }
+            if (NotifyScheduler.ACTION_SEAT.equals(saved.getAction())) {
+                remind = true;
+            }
+        }
+        assertTrue("应排到期清理闹钟", clean);
+        assertTrue("应排到期前 15 分钟提醒闹钟", remind);
+
+        // 清理闹钟触发：删掉到期记录，保留未到期的，并排下一条
+        SeatStore.add(app, "刚到期", now - 5000);
+        new NotifyReceiver().onReceive(app, new Intent(app, NotifyReceiver.class)
+                .setAction(NotifyScheduler.ACTION_SEAT_CLEAN));
+        assertEquals(1, SeatStore.load().size());
+        assertEquals("还在用", SeatStore.load().get(0).place);
+
+        // 关了座位提醒开关，到期记录仍然自动清理，只是不再排提醒
+        NotifyPrefs.setSeatEnabled(app, false);
+        NotifyScheduler.rescheduleAll(app);
+        boolean cleanOff = false;
+        boolean remindOff = false;
+        for (ShadowAlarmManager.ScheduledAlarm a : sam.getScheduledAlarms()) {
+            if (a.operation == null) {
+                continue;
+            }
+            Intent saved = Shadows.shadowOf(a.operation).getSavedIntent();
+            if (saved == null) {
+                continue;
+            }
+            if (NotifyScheduler.ACTION_SEAT_CLEAN.equals(saved.getAction())) {
+                cleanOff = true;
+            }
+            if (NotifyScheduler.ACTION_SEAT.equals(saved.getAction())) {
+                remindOff = true;
+            }
+        }
+        assertTrue("关闭提醒开关也要排清理闹钟", cleanOff);
+        assertFalse("关闭提醒后不再排座位提醒", remindOff);
     }
 
     // ==================== 通知实际发送（Receiver） ====================
