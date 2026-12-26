@@ -73,8 +73,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#D9FFFFFF</item>
-        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_glass">#B3FFFFFF</item>
+        <item name="jx_glass_stroke">#260F172A</item>
         <item name="jx_nav_active">#FF2757C4</item>
         <item name="jx_nav_indicator">#1F2757C4</item>
     </style>
@@ -151,8 +151,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#D9FFFFFF</item>
-        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_glass">#B3FFFFFF</item>
+        <item name="jx_glass_stroke">#260F172A</item>
         <item name="jx_nav_active">#FF1F8A62</item>
         <item name="jx_nav_indicator">#1F1F8A62</item>
     </style>
@@ -229,8 +229,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#D9FFFFFF</item>
-        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_glass">#B3FFFFFF</item>
+        <item name="jx_glass_stroke">#260F172A</item>
         <item name="jx_nav_active">#FFD4612A</item>
         <item name="jx_nav_indicator">#1FD4612A</item>
     </style>
@@ -307,8 +307,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#D9FFFFFF</item>
-        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_glass">#B3FFFFFF</item>
+        <item name="jx_glass_stroke">#260F172A</item>
         <item name="jx_nav_active">#FFC64A7B</item>
         <item name="jx_nav_indicator">#1FC64A7B</item>
     </style>
@@ -385,8 +385,8 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#D9FFFFFF</item>
-        <item name="jx_glass_stroke">#FFFFFFFF</item>
+        <item name="jx_glass">#B3FFFFFF</item>
+        <item name="jx_glass_stroke">#260F172A</item>
         <item name="jx_nav_active">#FF0E7A84</item>
         <item name="jx_nav_indicator">#1F0E7A84</item>
     </style>

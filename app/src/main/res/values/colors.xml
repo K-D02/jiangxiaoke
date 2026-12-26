@@ -101,8 +101,8 @@
     <color name="forest_course_5_fill">#FFE6F3F7</color>
     <color name="forest_course_5_bar">#FF1B8AA0</color>
     <color name="forest_header">#FF1F8A62</color>
-    <color name="forest_glass">#D9FFFFFF</color>
-    <color name="forest_glass_stroke">#FFFFFFFF</color>
+    <color name="forest_glass">#B3FFFFFF</color>
+    <color name="forest_glass_stroke">#260F172A</color>
     <color name="forest_nav_active">#FF1F8A62</color>
     <color name="forest_nav_indicator">#1F1F8A62</color>
     <!-- 落日橙 -->
@@ -148,8 +148,8 @@
     <color name="sunset_course_5_fill">#FFE6F3F7</color>
     <color name="sunset_course_5_bar">#FF1B8AA0</color>
     <color name="sunset_header">#FFD4612A</color>
-    <color name="sunset_glass">#D9FFFFFF</color>
-    <color name="sunset_glass_stroke">#FFFFFFFF</color>
+    <color name="sunset_glass">#B3FFFFFF</color>
+    <color name="sunset_glass_stroke">#260F172A</color>
     <color name="sunset_nav_active">#FFD4612A</color>
     <color name="sunset_nav_indicator">#1FD4612A</color>
     <!-- 樱花粉 -->
@@ -195,8 +195,8 @@
     <color name="sakura_course_5_fill">#FFE6F3F7</color>
     <color name="sakura_course_5_bar">#FF1B8AA0</color>
     <color name="sakura_header">#FFC64A7B</color>
-    <color name="sakura_glass">#D9FFFFFF</color>
-    <color name="sakura_glass_stroke">#FFFFFFFF</color>
+    <color name="sakura_glass">#B3FFFFFF</color>
+    <color name="sakura_glass_stroke">#260F172A</color>
     <color name="sakura_nav_active">#FFC64A7B</color>
     <color name="sakura_nav_indicator">#1FC64A7B</color>
     <!-- 深海青 -->
@@ -242,8 +242,8 @@
     <color name="teal_course_5_fill">#FFE6F3F7</color>
     <color name="teal_course_5_bar">#FF1B8AA0</color>
     <color name="teal_header">#FF0E7A84</color>
-    <color name="teal_glass">#D9FFFFFF</color>
-    <color name="teal_glass_stroke">#FFFFFFFF</color>
+    <color name="teal_glass">#B3FFFFFF</color>
+    <color name="teal_glass_stroke">#260F172A</color>
     <color name="teal_nav_active">#FF0E7A84</color>
     <color name="teal_nav_indicator">#1F0E7A84</color>
     <!-- 曜石黑 -->

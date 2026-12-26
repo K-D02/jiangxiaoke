@@ -53,6 +53,7 @@ public class ThemeNotifyTest {
         Store.putBool(NotifyPrefs.KEY_WINTER, false);
         Store.put("notify_class_done", "");
         Store.put("seat_reminders", "");
+        ClassTime.clearFetched();
     }
 
     // ==================== 主题 ====================
@@ -133,6 +134,68 @@ public class ThemeNotifyTest {
         assertEquals("", ClassTime.startText(11, false));
         assertEquals(-1, ClassTime.startMinute(0, false));
         assertEquals(-1, ClassTime.startMinute(11, true));
+    }
+
+    @Test
+    public void fetchedPeriodTimesOverrideBuiltIn() {
+        ClassTime.PeriodTable pt = new ClassTime.PeriodTable();
+        pt.fill(1, 2, 8 * 60 + 20, 9 * 60 + 50);
+        pt.fill(3, 4, 10 * 60 + 10, 11 * 60 + 40);
+        pt.fill(5, 6, 14 * 60, 15 * 60 + 30);
+        pt.fill(7, 8, 15 * 60 + 50, 17 * 60 + 20);
+        pt.fill(9, 10, 19 * 60, 20 * 60 + 30);
+        pt.fill(11, 12, 12 * 60 + 20, 14 * 60);
+        ClassTime.saveFetched(pt);
+        assertTrue(ClassTime.hasFetched());
+        // 教务真实时间优先，夏/冬参数不再影响
+        assertEquals("08:20", ClassTime.startText(1, false));
+        assertEquals("08:20", ClassTime.startText(1, true));
+        assertEquals("08:20-09:50", ClassTime.rangeText(1, 2, false));
+        assertEquals("14:00", ClassTime.startText(5, false));
+        assertEquals("15:30", ClassTime.fmt(ClassTime.endMinute(6, true)));
+        assertEquals("19:00", ClassTime.startText(9, false));
+        assertEquals("20:30", ClassTime.fmt(ClassTime.endMinute(10, false)));
+        assertEquals("12:20", ClassTime.startText(11, false));
+        assertTrue(ClassTime.fetchedSummary().startsWith("08:20 / 10:10 / 14:00 / 15:50 / 19:00"));
+        // 清除后回到内置夏季/冬季作息
+        ClassTime.clearFetched();
+        assertFalse(ClassTime.hasFetched());
+        assertEquals("08:00", ClassTime.startText(1, false));
+        assertEquals("14:30", ClassTime.startText(5, false));
+        assertEquals("14:00", ClassTime.startText(5, true));
+    }
+
+    @Test
+    public void fetchedTimesDriveClassReminder() {
+        ClassTime.PeriodTable pt = new ClassTime.PeriodTable();
+        pt.fill(1, 2, 8 * 60 + 20, 9 * 60 + 50);
+        pt.fill(5, 6, 14 * 60, 15 * 60 + 30);
+        ClassTime.saveFetched(pt);
+        try {
+            Calendar mon = at(2026, 12, 21, 0, 0);
+            List<Course> courses = Arrays.asList(course("高等数学", 1, 1, 2, "1-16"));
+            long now = at(2026, 12, 21, 7, 0).getTimeInMillis();
+            NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(
+                    now, false, 30, courses, mon.getTimeInMillis(), 16, null, false);
+            assertNotNull(tr);
+            // 抓到的是 08:20 开始 → 07:50 提醒，而不是内置 08:00 的 07:30
+            assertEquals(at(2026, 12, 21, 7, 50).getTimeInMillis(), tr.at);
+            assertEquals(at(2026, 12, 21, 8, 20).getTimeInMillis(), tr.startAt);
+            assertEquals("08:20-09:50", ClassTime.rangeText(tr.course.start, tr.course.end, false));
+        } finally {
+            ClassTime.clearFetched();
+        }
+    }
+
+    @Test
+    public void defaultThemeNavGlassIsTranslucent() {
+        Context blue = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe);
+        int glass = ThemeKit.attrColor(blue, R.attr.jx_glass);
+        int stroke = ThemeKit.attrColor(blue, R.attr.jx_glass_stroke);
+        // 默认主题也是半透明玻璃 + 带透明度的细描边，不再是一块不透明白胶囊
+        assertEquals(0xB3FFFFFF, glass);
+        assertTrue("默认主题导航玻璃应半透明", (glass >>> 24) < 0xFF);
+        assertEquals(0x260F172A, stroke);
     }
 
     // ==================== 通知调度纯逻辑 ====================

@@ -1,5 +1,6 @@
 package cn.jxut.jiangxiaoke;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -62,6 +63,35 @@ public class ZhengfangParseTest {
     }
 
     /** 真实页面一共 19 个课程块；少一个就说明有课被吞了 */
+    @Test
+    public void periodTimesFromRealPage() {
+        ClassTime.PeriodTable pt = ZhengfangApi.parsePeriodTimes(resource("zf_timetable.html"));
+        assertTrue(pt.hasAny());
+        // 样本页每一行行首写着真实节次时间：08:20-09:50 / 10:10-11:40 / 14:00-15:30 / 15:50-17:20 / 19:00-20:30
+        assertEquals(8 * 60 + 20, pt.start[1]);
+        assertEquals(9 * 60 + 50, pt.end[2]);
+        assertEquals(10 * 60 + 10, pt.start[3]);
+        assertEquals(11 * 60 + 40, pt.end[4]);
+        assertEquals(14 * 60, pt.start[5]);
+        assertEquals(15 * 60 + 30, pt.end[6]);
+        assertEquals(15 * 60 + 50, pt.start[7]);
+        assertEquals(17 * 60 + 20, pt.end[8]);
+        assertEquals(19 * 60, pt.start[9]);
+        assertEquals(20 * 60 + 30, pt.end[10]);
+        assertEquals(12 * 60 + 20, pt.start[11]);
+        assertEquals(14 * 60, pt.end[12]);
+    }
+
+    @Test
+    public void periodRangeReadsChineseSectionNames() {
+        assertArrayEquals(new int[]{1, 2}, ZhengfangApi.periodRange("第一二节 <br/> 08:20-09:50"));
+        assertArrayEquals(new int[]{3, 4}, ZhengfangApi.periodRange("第三四节 10:10-11:40"));
+        assertArrayEquals(new int[]{5, 6}, ZhengfangApi.periodRange("第五六节 14:00-15:30"));
+        assertArrayEquals(new int[]{9, 10}, ZhengfangApi.periodRange("第九十节 19:00-20:30"));
+        assertArrayEquals(new int[]{11, 12}, ZhengfangApi.periodRange("中午第十一十二节 12:20-14:00"));
+        assertNull(ZhengfangApi.periodRange("星期一"));
+    }
+
     @Test
     public void parsesEveryBlock() {
         assertEquals(19, list.size());

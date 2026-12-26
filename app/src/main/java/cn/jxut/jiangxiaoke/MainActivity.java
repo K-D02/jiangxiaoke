@@ -922,6 +922,8 @@ public class MainActivity extends BaseActivity {
                 runOnUiThread(() -> {
                     syncingSchedule = false;
                     scheduleNote = "";
+                    // 课表页也带回了教务的真实节次时间：立刻重排课前提醒
+                    NotifyScheduler.rescheduleAll(this);
                     refreshSchedule();
                     refreshHome();
                     if (!silent) {

@@ -227,6 +227,144 @@ public final class ZhengfangApi {
 
     // ===================== 解析 =====================
 
+    /**
+     * 从课表页每一行行首的 th 抓取真实节次时间：
+     *   第一二节 08:20-09:50 / 第三四节 10:10-11:40 / … / 中午第十一十二节 12:20-14:00
+     * 抓不到返回空表（提醒回退内置作息）。
+     */
+    public static ClassTime.PeriodTable parsePeriodTimes(String html) {
+        ClassTime.PeriodTable pt = new ClassTime.PeriodTable();
+        if (html == null || html.isEmpty()) {
+            return pt;
+        }
+        String table = extractTable(html);
+        if (table == null) {
+            return pt;
+        }
+        Pattern thPat = Pattern.compile("<th[^>]*>(.*?)</th>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+        Pattern timePat = Pattern.compile(
+                "(\\d{1,2})\\s*[:：]\\s*(\\d{2})\\s*[-~—–至到]\\s*(\\d{1,2})\\s*[:：]\\s*(\\d{2})");
+        int timedRows = 0;
+        for (String row : rows(table)) {
+            Matcher th = thPat.matcher(row);
+            String cell = null;
+            while (th.find()) {
+                String raw = th.group(1);
+                if (timePat.matcher(raw).find()) {
+                    cell = raw;
+                    break;
+                }
+            }
+            if (cell == null) {
+                continue;
+            }
+            Matcher tm = timePat.matcher(cell);
+            if (!tm.find()) {
+                continue;
+            }
+            int sh = Integer.parseInt(tm.group(1));
+            int sm = Integer.parseInt(tm.group(2));
+            int eh = Integer.parseInt(tm.group(3));
+            int em = Integer.parseInt(tm.group(4));
+            int sMin = sh * 60 + sm;
+            int eMin = eh * 60 + em;
+            int[] range = (sh <= 23 && sm <= 59 && eh <= 23 && em <= 59) ? periodRange(cell) : null;
+            if (range == null) {
+                // 节次名认不出就按行序：第 1 个有大节时间的行 = 1-2 节，第 2 个 = 3-4 节…
+                int ps = timedRows * 2 + 1;
+                range = new int[]{ps, ps + 1};
+            }
+            pt.fill(range[0], range[1], sMin, eMin);
+            timedRows++;
+        }
+        return pt;
+    }
+
+    /**
+     * 「第一二节」「第九十节」「中午第十一十二节」→ 起止节次。
+     * 连写按单字数拆分：九十 = 9,10、十一十二 = 11,12；认不出返回 null。
+     */
+    static int[] periodRange(String cell) {
+        if (cell == null) {
+            return null;
+        }
+        String text = cell.replaceAll("<[^>]+>", " ")
+                .replace("&nbsp;", " ")
+                .replaceAll("\\s+", "");
+        text = text.replaceAll("\\d{1,2}[:：]\\d{2}[^节]*$", "");
+        int a = text.indexOf('第');
+        int b = a >= 0 ? text.indexOf('节', a + 1) : -1;
+        // 只认「第…节」格式；没有这个标记（如「星期一」）交给调用方按行序兜底
+        if (a < 0 || b <= a + 1) {
+            return null;
+        }
+        String seg = text.substring(a + 1, b);
+        int first = -1, second = -1;
+        for (int i = 0; i < seg.length(); i++) {
+            char ch = seg.charAt(i);
+            int v = -1;
+            if (ch == '十') {
+                int next = i + 1 < seg.length() ? cnDigit(seg.charAt(i + 1)) : -1;
+                if (next > 0) {
+                    v = 10 + next;
+                    i++;
+                } else {
+                    v = 10;
+                }
+            } else {
+                v = cnDigit(ch);
+            }
+            if (v <= 0) {
+                continue;
+            }
+            if (first < 0) {
+                first = v;
+            } else if (second < 0) {
+                second = v;
+            } else {
+                break;
+            }
+        }
+        if (first < 0) {
+            return null;
+        }
+        if (second < 0) {
+            return new int[]{first, first};
+        }
+        int lo = Math.min(first, second);
+        int hi = Math.max(first, second);
+        if (lo < 1 || hi > 20) {
+            return null;
+        }
+        return new int[]{lo, hi};
+    }
+
+    /** 中文数字单字 → 1..9；注意汉字 Unicode 码位不是数字顺序，不能按区间判断 */
+    private static int cnDigit(char ch) {
+        switch (ch) {
+            case '一':
+                return 1;
+            case '二':
+                return 2;
+            case '三':
+                return 3;
+            case '四':
+                return 4;
+            case '五':
+                return 5;
+            case '六':
+                return 6;
+            case '七':
+                return 7;
+            case '八':
+                return 8;
+            case '九':
+                return 9;
+            default:
+                return -1;
+        }
+    }
+
     /** 解析整学期课表 HTML */
     public static List<Course> parse(String html) {
         List<Course> out = new ArrayList<>();

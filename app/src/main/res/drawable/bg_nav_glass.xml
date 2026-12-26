@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 悬浮玻璃导航底：主题色半透明玻璃 + 细亮边 + 顶部一道淡高光 -->
+<!-- 悬浮玻璃导航底：半透明玻璃 + 细描边 + 顶部高光 + 底部内阴影 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 玻璃底：浅色主题半透明白、深色主题半透明深灰；描边随之切换 -->
     <item>
         <shape android:shape="rectangle">
             <solid android:color="?attr/jx_glass" />
@@ -10,8 +11,9 @@
                 android:color="?attr/jx_glass_stroke" />
         </shape>
     </item>
+    <!-- 顶部弧面高光：从亮到透明，让胶囊边缘有玻璃折光 -->
     <item
-        android:bottom="34dp"
+        android:bottom="36dp"
         android:left="14dp"
         android:right="14dp"
         android:top="1dp">
@@ -19,7 +21,21 @@
             <gradient
                 android:angle="270"
                 android:endColor="#00FFFFFF"
-                android:startColor="#38FFFFFF" />
+                android:startColor="#66FFFFFF" />
+            <corners android:radius="33dp" />
+        </shape>
+    </item>
+    <!-- 底部内阴影：增加悬浮厚度与立体感 -->
+    <item
+        android:bottom="1dp"
+        android:left="22dp"
+        android:right="22dp"
+        android:top="52dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#1A000000"
+                android:startColor="#00000000" />
             <corners android:radius="33dp" />
         </shape>
     </item>

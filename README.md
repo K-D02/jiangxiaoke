@@ -1,11 +1,26 @@
 # 江小科 · 江西科技学院校园助手（Android）
 
-一个真正接入江西科技学院校园系统的原生 Android 客户端。安装包：[JiangXiaoKe-v2.9.0.apk](https://github.com/K-D02/jiangxiaoke/releases/download/v2.9.0/JiangXiaoKe-v2.9.0.apk)（含离线中文 OCR 模型；签名已校验）。
+一个真正接入江西科技学院校园系统的原生 Android 客户端。安装包：[JiangXiaoKe-v2.9.1.apk](https://github.com/K-D02/jiangxiaoke/releases/download/v2.9.1/JiangXiaoKe-v2.9.1.apk)（含离线中文 OCR 模型；签名已校验）。
 
 五个主页面：**首页 / 课表 / 电费 / 快递 / 我的**（底部为**悬浮玻璃导航**），外加一个**校园服务大厅**（门户接口的原生入口）、一个**课表截图导入页**、一个**外观与提醒设置页**、**三个桌面课表小组件**，以及**6 套主题配色**与**课前/锁屏/座位/灵动岛提醒**。
 
 源码仓库：[github.com/K-D02/jiangxiaoke](https://github.com/K-D02/jiangxiaoke) · 开源协议：[MIT License](LICENSE)（详见文末「十、开源协议」）。
 
+> **2.9.1（默认主题也上悬浮玻璃导航 / 课程提醒改用教务抓取时间）**
+>
+> - **默认主题的导航栏补上真正的悬浮玻璃**：晴空蓝等浅色主题原先玻璃底是 85% 不透明纯白、
+>   描边也是纯白，实际看起来是一块实心白胶囊；现在玻璃底改为 70% 半透明 `#B3FFFFFF`，
+>   描边改为 15% 深色细线 `#260F172A`，叠加顶部高光与底部内阴影，未选中图标/文字加深一档，
+>   默认主题下也能清楚看到内容从胶囊后透出、边缘有折光与厚度。深色主题保持原有半透明深色玻璃。
+> - **课程提醒时间拿抓取数据**：同步正方教务课表时，顺带解析课表页每行行首 `th` 里的真实
+>   节次时间（样本实测：第一二节 `08:20-09:50`、第三四节 `10:10-11:40`、第五六节 `14:00-15:30`、
+>   第七八节 `15:50-17:20`、第九十节 `19:00-20:30`、中午第十一十二节 `12:20-14:00`），
+>   存到本机 `period_times_fetched`。课前 30 分钟提醒、今日课程通知与时间文案全部优先用这份
+>   教务时间；抓不到时才回退内置夏/冬作息。课表同步成功后立即重排提醒。
+>   设置页「上课作息」显示「已按教务」及五个大节开始时间，夏/冬切换保留为兜底。
+> - **测试**：287 项全部通过（新增 4 项：真实页面抓取节次时间、中文节次名解析（九十/十一十二）、
+>   抓取时间覆盖内置并驱动课前提醒、默认主题导航玻璃半透明）。
+>
 > **2.9.0（6 套主题配色 / 悬浮玻璃底部导航 / 通知提醒 / 灵动岛胶囊 / 图书馆座位到期）**
 >
 > - **多种主题切换**：晴空蓝（默认）/ 森野绿 / 落日橙 / 樱花粉 / 深海青 / 曜石黑（深色），
@@ -961,7 +976,7 @@ Android 11 起查询别的应用需要 `queries` 声明，否则会一律误判�
 | 快递 | 单号查询、公司识别、物流时间线、收件手机号、平台身份码直达、本地码亮码 |
 | 校园服务 | 学籍 / 缴费 / 借阅 / 成绩四张原生数据卡 + 门户 35 个模块的九宫格 |
 | 我的 | 登录态、保持登录 / 微信扫码授权（学校新规说明）、**主题外观（当前主题名）**、**通知与提醒（已开启项数）**、后台保活、版本、退出、清除本地数据 |
-| 外观与提醒 | **6 套主题色板**即时切换、**通知权限入口**、课前 30 分钟 / 今日课程锁屏 / 信息通知 / 图书馆座位四个开关、**上课作息（夏/冬）**、**灵动岛悬浮提醒开关**、测试通知、**图书馆座位到期时间列表（添加/删除）** |
+| 外观与提醒 | **6 套主题色板**即时切换、**通知权限入口**、课前 30 分钟 / 今日课程锁屏 / 信息通知 / 图书馆座位四个开关、**上课作息（优先显示教务抓取的真实节次时间，夏/冬切换为抓不到时的兜底）**、**灵动岛悬浮提醒开关**、测试通知、**图书馆座位到期时间列表（添加/删除）** |
 
 ### 视觉：简约款 + 多主题
 
@@ -991,7 +1006,7 @@ Android 11 起查询别的应用需要 `queries` 声明，否则会一律误判�
 6. **自动重登依赖验证码 OCR，成功率不是 100%。** 学校验证码是 4 位彩色字符、无干扰线，二值化放大后识别率很高，但仍有认错的时候——所以每轮换一张新图，最多 3 轮；连续失败 3 次就停手，转由用户手动登录（见「登录态能留多久」）。手机号与扫码登录不会保存任何密码，只能靠 Cookie 与后台续期撑着。
 7. **图书馆座位目前是本地记录，不是自动读取预约单。** 学校图书馆预约在门户的独立 H5 里（`/tsg/homeWx/1`，需登录态且无公开接口可查预约到期时间），所以由用户在「外观与提醒 → 图书馆座位」里记下位置和到期时间，本地闹钟在到期前 15 分钟提醒；不假装能自动同步。
 8. **灵动岛是应用自绘悬浮胶囊。** 小米焦点通知、OPPO 流体云/vivo 原子岛等是厂商私有能力，普通第三方应用无法直接调用；本应用用悬浮窗权限在顶部画一个同款胶囊，通知到来时滑出、点击直达，关闭开关或未授权时自动不显示。
-9. **提醒依赖本机闹钟与本地数据。** 课表、作息、座位都存本机，断网照样提醒；但部分国产 ROM 的省电策略可能推迟非精确闹钟（与小组件、保活同一套限制），建议在「我的 → 后台保活」里允许自启动/不限制耗电。
+9. **提醒依赖本机闹钟与本地数据。** 课表、作息、座位都存本机，断网照样提醒；课前提醒的时刻优先用正方教务课表页抓到的真实节次时间（同步课表时一并保存），抓不到时才用内置夏/冬作息；但部分国产 ROM 的省电策略可能推迟非精确闹钟（与小组件、保活同一套限制），建议在「我的 → 后台保活」里允许自启动/不限制耗电。
 
 ---
 
@@ -1002,7 +1017,7 @@ Android 11 起查询别的应用需要 `queries` 声明，否则会一律误判�
 ```bash
 echo "sdk.dir=<你的 Android SDK 路径>" > local.properties
 
-./gradlew testDebugUnitTest      # 282 项（Windows 用 gradlew.bat）
+./gradlew testDebugUnitTest      # 287 项（Windows 用 gradlew.bat）
 ./gradlew assembleRelease        # 产物 app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -1050,7 +1065,7 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 ├── BaseActivity.java    # 所有页面基类：套主题 style、回到前台检测主题变化并重建
 ├── ThemeKit.java        # 6 套主题注册表 / 当前主题存取 / R.color → 主题属性解析
 ├── SettingsActivity.java # 外观与提醒设置（主题色板 / 通知开关 / 作息 / 座位记录）
-├── ClassTime.java       # 夏/冬作息时刻表（课前提醒与今日课程文案用）
+├── ClassTime.java       # 节次作息：优先用教务抓取的真实时间，抓不到回退内置夏/冬（课前提醒与今日课程文案用）
 ├── NotifyPrefs.java     # 通知开关与已提醒课程去重账本
 ├── NotifyHelper.java    # 通知渠道、通知构建、锁屏可见、灵动岛分发、每日去重信息通知
 ├── NotifyScheduler.java # 课前 30 分钟 / 每日 07:00 / 座位到期前 15 分钟闹钟排期
@@ -1072,7 +1087,7 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 
 ---
 
-## 八、测试清单（282 项，全部通过）
+## 八、测试清单（287 项，全部通过）
 
 跑法：`./gradlew testDebugUnitTest`（Windows 用 `gradlew.bat`），报告在 `app/build/reports/tests/testDebugUnitTest/index.html`。
 
@@ -1152,7 +1167,10 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 | `wrappedCourseNameIsJoinedBack` / `phoneChromeAroundTheTableIsIgnored` / `misreadChromeWordsAreStillDropped` | 被折行的课名拼回；状态栏时间、App 标题、标签栏（含 OCR 认成「裸表」「漂表」的）都不当课程 |
 | `sixThemesWithDistinctStyles` / `themeSelectionPersistsAndClamps` | 6 套主题各有独立 style、选择持久化、非法 id 回落默认 |
 | `themeAttrsResolvePerTheme` / `darkThemeIsActuallyDark` | 主题属性按主题解析（深色文字/卡片/绿色 brand 跟随）、深色背景确实比文字暗、白色固定不随主题 |
-| `classTimesSummerAndWinter` | 作息时刻：上午 8:00/9:00/10:05/11:05，下午夏 14:30 / 冬 14:00，晚自习 19:30-21:00，越界节次安全 |
+| `classTimesSummerAndWinter` | 内置兜底作息：上午 8:00/9:00/10:05/11:05，下午夏 14:30 / 冬 14:00，晚自习 19:30-21:00，越界节次安全 |
+| `fetchedPeriodTimesOverrideBuiltIn` / `fetchedTimesDriveClassReminder` | 教务抓取时间优先于内置夏/冬（1-2 节 08:20-09:50、下午 14:00、晚自习 19:00-20:30、11-12 节 12:20-14:00），清除后回退；抓取 08:20 时课前提醒在 07:50 而非 07:30 触发 |
+| `periodTimesFromRealPage` / `periodRangeReadsChineseSectionNames` | 正方真实课表页抓出 6 个大节的起止时间；「第一二节」「第九十节」「中午第十一十二节」正确解析为 1-2/9-10/11-12，非节次文字返回 null |
+| `defaultThemeNavGlassIsTranslucent` | 默认主题导航玻璃为半透明 `#B3FFFFFF` + 深色半透明描边 `#260F172A`（不再是实心白胶囊） |
 | `nextClassTriggerFires30MinutesBefore` / `nextClassTriggerHonorsWeeksDoneAndWinter` / `weeklyReminderRollsOverWeekendToMonday` | 课前 30 分钟触发点、已提醒 key 去重、周次过滤/ignoreWeeks、冬季时间、跳过已过时刻、周日滚到周一 |
 | `nextDailyAtSevenOClock` / `seatTriggerFifteenMinutesBeforeExpiry` | 每日 07:00 排期（07:00 整点算次日）；座位到期前 15 分钟、剩 5 分钟立即补、已过期不提醒 |
 | `notifyPrefsDefaultsAndDoneKeys` / `seatStoreAddRemoveAndCount` | 通知默认开关与去重账本；座位记录增删、默认位置、待提醒计数 |

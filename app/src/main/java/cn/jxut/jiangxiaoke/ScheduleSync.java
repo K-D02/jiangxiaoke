@@ -51,6 +51,9 @@ public final class ScheduleSync {
                 maxWeek = Math.max(maxWeek, Timetable.maxWeekOf(c.weeks));
             }
             if (!list.isEmpty()) {
+                // 课表页行首的节次时间一并抓下来，课前提醒/通知里的时间以教务为准
+                ClassTime.PeriodTable times = ZhengfangApi.parsePeriodTimes(html);
+                ClassTime.saveFetched(times);
                 r.courses.addAll(list);
                 r.source = SRC_ZHENGFANG;
                 r.weekCount = Math.max(1, maxWeek);
