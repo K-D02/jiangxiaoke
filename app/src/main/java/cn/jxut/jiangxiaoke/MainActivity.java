@@ -278,19 +278,19 @@ public class MainActivity extends BaseActivity {
         }
         Store.putLong("keepalive_at", now);
         new Thread(() -> {
-            KeepAliveReceiver.tick();
-            if (!Jxut.sessionStale()) {
-                return;
-            }
-            runOnUiThread(() -> {
+            // tick 里探测确认失效时会记 stale 并回调；自动重登结束时再回调一次。
+            // 每次状态变化都刷新当前页，界面上的「已登录 / 登录已过期」不会落后于真实状态。
+            KeepAliveReceiver.tick(() -> runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                // 续期没成功，别继续装作没事：把状态刷成「已过期」，让用户一眼看到
+                // 过期后别继续装作没事：把状态刷成「已过期」，让用户一眼看到
                 // 并有一条可点的恢复路径，而不是用着用着突然被弹到登录页。
-                NotifyHelper.notifyLoginExpired(getApplicationContext());
+                if (Jxut.sessionStale()) {
+                    NotifyHelper.notifyLoginExpired(getApplicationContext());
+                }
                 showTab(nav.getSelectedItemId());
-            });
+            }));
         }, "keepalive").start();
     }
 
@@ -334,7 +334,7 @@ public class MainActivity extends BaseActivity {
         // 刚才点教务系统被挡去登录：登录成功就接着把教务打开，别让用户再点一次。
         // 三分钟内没登录上就作废，免得几天后一进前台突然弹出浏览器。
         if (pendingJwAt > 0) {
-            if (Jxut.isLoggedIn()) {
+            if (Jxut.sessionValid()) {
                 pendingJwAt = 0;
                 openJw();
             } else if (System.currentTimeMillis() - pendingJwAt > 3 * 60 * 1000L) {
@@ -342,7 +342,7 @@ public class MainActivity extends BaseActivity {
             }
         }
         if (pendingLeaveAt > 0) {
-            if (Jxut.isLoggedIn()) {
+            if (Jxut.sessionValid()) {
                 pendingLeaveAt = 0;
                 openLeave();
             } else if (System.currentTimeMillis() - pendingLeaveAt > 3 * 60 * 1000L) {
@@ -531,7 +531,7 @@ public class MainActivity extends BaseActivity {
 
     private void bindHome(View v) {
         v.findViewById(R.id.homeStatus).setOnClickListener(x -> {
-            if (Jxut.isLoggedIn() && !Jxut.sessionStale()) {
+            if (Jxut.sessionValid()) {
                 nav.setSelectedItemId(R.id.tab_profile);
             } else if (Jxut.isLoggedIn()) {
                 // 已过期：先试着静默续一次；续不上再走登录页，别让用户在两处瞎点
@@ -559,7 +559,7 @@ public class MainActivity extends BaseActivity {
             }
         });
         v.findViewById(R.id.cardHeader).setOnClickListener(x -> {
-            if (!Jxut.isLoggedIn()) {
+            if (!Jxut.sessionValid()) {
                 startActivity(new Intent(this, LoginActivity.class));
             }
         });
@@ -592,6 +592,81 @@ public class MainActivity extends BaseActivity {
         refreshHome();
     }
 
+    /**
+     * 首页状态胶囊的文案。
+     *
+     * 「已登录」只会在会话真正有效（已登录且没有被判过期 stale）时出现；
+     * 过期后必须明确写「登录已过期」，并说清楚点一下能怎么恢复。
+     */
+    static String homeStatusLine(boolean loggedIn, boolean stale, String who,
+                                 String resumeMode, boolean autoAllowed,
+                                 boolean faceNeeded, boolean hasCookies) {
+        if (loggedIn && !stale) {
+            return "已登录 · " + (who == null || who.isEmpty() ? "校内账号" : who);
+        }
+        if (loggedIn) {
+            if (Session.RESUME_QR.equals(resumeMode)) {
+                return "登录已过期 · 扫码无法自动续期，点此重新扫码";
+            }
+            if (Session.RESUME_SMS.equals(resumeMode)) {
+                return "登录已过期 · 点此填验证码继续";
+            }
+            if (faceNeeded) {
+                return "登录已过期 · 学校要求扫码+人脸，点此重新扫码";
+            }
+            if (autoAllowed) {
+                return "正在自动恢复登录…";
+            }
+            return "登录已过期 · 点此恢复（" + (who == null ? "" : who) + "）";
+        }
+        // 短信/扫码用户没有密码可存，过期后要说清楚「点一下还能少填点东西」
+        if (Session.RESUME_SMS.equals(resumeMode)) {
+            return "会话已过期 · 点此填验证码继续";
+        }
+        if (Session.RESUME_QR.equals(resumeMode)) {
+            return "会话已过期 · 点此扫码继续";
+        }
+        if (faceNeeded) {
+            return "会话已过期 · 学校要求扫码+人脸，点此重新扫码";
+        }
+        if (hasCookies) {
+            // 有 Cookie 但原生探针未通过：多半是校方令牌随门户刷新而轮换，进一次门户即可认领
+            return "点此进入门户同步登录";
+        }
+        return "未登录 · 点此登录";
+    }
+
+    /**
+     * 「我的」页头部两行（标题 / 副标题）。
+     *
+     * 会话过期（loggedIn=true 且 stale）时绝不能再顶着姓名显示已登录，
+     * 否则首页说「登录已过期」、这里说「学号 xxx 已登录」，用户不知道该信哪个。
+     */
+    static String[] profileHeader(boolean loggedIn, boolean stale, String name, String sid,
+                                  String resumeMode, boolean faceNeeded) {
+        if (loggedIn && !stale) {
+            String title = name == null || name.isEmpty() ? "已登录" : name;
+            String who = sid == null || sid.isEmpty() ? "校内账号已登录" : "学号 " + sid;
+            return new String[]{title, who};
+        }
+        if (loggedIn) {
+            String who = name == null || name.isEmpty()
+                    ? (sid == null || sid.isEmpty() ? "校内账号" : sid) : name;
+            String hint;
+            if (Session.RESUME_QR.equals(resumeMode)) {
+                hint = "上次登录：" + who + " · 点下方「微信扫码授权登录」重新授权";
+            } else if (Session.RESUME_SMS.equals(resumeMode)) {
+                hint = "上次登录：" + who + " · 点下方「校园账号登录」填验证码继续";
+            } else if (faceNeeded) {
+                hint = "上次登录：" + who + " · 学校要求扫码+人脸，点下方重新扫码";
+            } else {
+                hint = "上次登录：" + who + " · 点下方入口重新登录";
+            }
+            return new String[]{"登录已过期", hint};
+        }
+        return new String[]{"未登录", "登录后可访问教务、电费等校内系统"};
+    }
+
     private void refreshHome() {
         if (homeView == null) {
             return;
@@ -603,43 +678,10 @@ public class MainActivity extends BaseActivity {
         greeting.setText(greet + "，欢迎回来");
 
         TextView status = homeView.findViewById(R.id.homeStatus);
-        if (Jxut.isLoggedIn()) {
-            String who = Jxut.name().isEmpty() ? Jxut.studentId() : Jxut.name();
-            if (Jxut.sessionStale()) {
-                // 会话过期后能不能自愈，取决于当初怎么登录的：
-                // 密码登录有可重放凭据，扫码/短信没有，必须说清楚否则用户只会觉得「又掉了」。
-                String mode = Session.resumeMode();
-                if (Session.RESUME_QR.equals(mode)) {
-                    status.setText("登录已过期 · 扫码无法自动续期，点此重新扫码");
-                } else if (Session.RESUME_SMS.equals(mode)) {
-                    status.setText("登录已过期 · 点此填验证码继续");
-                } else if (Session.autoLoginNeedsFace()) {
-                    status.setText("登录已过期 · 学校要求扫码+人脸，点此重新扫码");
-                } else if (Credential.has()) {
-                    status.setText("正在自动恢复登录…");
-                } else {
-                    status.setText("登录已过期 · 点此恢复（" + who + "）");
-                }
-            } else {
-                status.setText("已登录 · " + who);
-            }
-        } else {
-            // 短信/扫码用户没有密码可存，会话过期后要说清楚「点一下还能少填点东西」，
-            // 否则看到「未登录」只会以为又被踢下线了。这条比「去门户认领 Cookie」更具体，先说它。
-            String mode = Session.resumeMode();
-            if (Session.RESUME_SMS.equals(mode)) {
-                status.setText("会话已过期 · 点此填验证码继续");
-            } else if (Session.RESUME_QR.equals(mode)) {
-                status.setText("会话已过期 · 点此扫码继续");
-            } else if (Session.autoLoginNeedsFace()) {
-                status.setText("会话已过期 · 学校要求扫码+人脸，点此重新扫码");
-            } else if (!Cookies.all().isEmpty()) {
-                // 有 Cookie 但原生探针未通过：多半是校方令牌随门户刷新而轮换，进一次门户即可认领
-                status.setText("点此进入门户同步登录");
-            } else {
-                status.setText("未登录 · 点此登录");
-            }
-        }
+        String who = Jxut.name().isEmpty() ? Jxut.studentId() : Jxut.name();
+        status.setText(homeStatusLine(Jxut.isLoggedIn(), Jxut.sessionStale(), who,
+                Session.resumeMode(), AutoLogin.allowed(), Session.autoLoginNeedsFace(),
+                !Cookies.all().isEmpty()));
 
         int cw = Timetable.currentWeek();
         ((TextView) homeView.findViewById(R.id.homeWeek)).setText("第 " + cw + " 周");
@@ -724,7 +766,8 @@ public class MainActivity extends BaseActivity {
                 () -> openWeb(APP_URL_STORE("url_portal"), "校园门户"));
         addEntry(entries, "电费缴费", "微信小程序「华勤微金」", R.drawable.ic_tab_power, true,
                 this::showPayGuide);
-        addEntry(entries, "统一身份认证", Jxut.isLoggedIn() ? "已登录，可管理账号" : "尚未登录",
+        addEntry(entries, "统一身份认证", Jxut.sessionValid() ? "已登录，可管理账号"
+                        : Jxut.isLoggedIn() ? "登录已过期，点此重新登录" : "尚未登录",
                 R.drawable.ic_tab_profile, false,
                 () -> startActivity(new Intent(this, LoginActivity.class)));
 
@@ -1148,9 +1191,9 @@ public class MainActivity extends BaseActivity {
     }
 
     private void syncSchedule(final boolean silent) {
-        if (!Jxut.isLoggedIn()) {
+        if (!Jxut.sessionValid()) {
             if (!silent) {
-                toast("请先在「校园门户」登录");
+                toast(Jxut.isLoggedIn() ? "登录已过期，请先重新登录" : "请先在「校园门户」登录");
             }
             return;
         }
@@ -1245,7 +1288,7 @@ public class MainActivity extends BaseActivity {
      * 这样每天开十次应用也只打一次教务接口，断网、教务挂了都不影响看课表。
      */
     private void autoSyncSchedule() {
-        if (syncingSchedule || !Jxut.isLoggedIn()) {
+        if (syncingSchedule || !Jxut.sessionValid()) {
             return;
         }
         boolean empty = Timetable.load().isEmpty();
@@ -2951,17 +2994,17 @@ public class MainActivity extends BaseActivity {
         }
         TextView name = profileView.findViewById(R.id.profName);
         TextView sid = profileView.findViewById(R.id.profSid);
-        if (Jxut.isLoggedIn()) {
-            name.setText(Jxut.name().isEmpty() ? "已登录" : Jxut.name());
+        String[] head = profileHeader(Jxut.isLoggedIn(), Jxut.sessionStale(),
+                Jxut.name(), Jxut.studentId(), Session.resumeMode(), Session.autoLoginNeedsFace());
+        name.setText(head[0]);
+        String sidText = head[1];
+        if (Jxut.sessionValid()) {
             long at = Store.getLong("login_at", 0);
-            String when = at == 0 ? "" : " · "
-                    + new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(new Date(at));
-            String sidText = Jxut.studentId().isEmpty() ? "校内账号已登录" : "学号 " + Jxut.studentId();
-            sid.setText(sidText + when);
-        } else {
-            name.setText("未登录");
-            sid.setText("登录后可访问教务、电费等校内系统");
+            if (at > 0) {
+                sidText += " · " + new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(new Date(at));
+            }
         }
+        sid.setText(sidText);
         TextView keepSub = profileView.findViewById(R.id.keepLoginSub);
         TextView bgSub = profileView.findViewById(R.id.backgroundSub);
         if (bgSub != null) {
@@ -3067,7 +3110,7 @@ public class MainActivity extends BaseActivity {
         }
         // 没登录就没法换票，浏览器只会被教务一路踢到门户首页（/portal/home），
         // 用户看到的是一个「登录超时」的壳。这里先把人送去登录，登录完自动接着打开。
-        if (!Jxut.isLoggedIn() && !ZhengfangApi.hasSession()) {
+        if (!Jxut.sessionValid() && !ZhengfangApi.hasSession()) {
             pendingJwAt = System.currentTimeMillis();
             toast("先登录校内账号，登录后会自动打开教务系统");
             startActivity(new Intent(this, LoginActivity.class));
@@ -3171,7 +3214,7 @@ public class MainActivity extends BaseActivity {
         // 门户会话过期不代表教务进不去：正方有自己的 JSESSIONID，
         // 只要它还在就直接打开课表页，让正方自己管自己的登录态。
         // 以前这里只看门户登录标记，结果同步能拿到 19 门课、点入口却被赶去登录页。
-        if (!Jxut.isLoggedIn() && !ZhengfangApi.hasSession()) {
+        if (!Jxut.sessionValid() && !ZhengfangApi.hasSession()) {
             toast("请先登录校内账号");
             startActivity(new Intent(this, LoginActivity.class));
             return;

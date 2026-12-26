@@ -59,14 +59,26 @@ public class KeepAliveReceiver extends BroadcastReceiver {
      * 还不行说明会话真的被回收了，用本机凭据自动重登。
      */
     static void tick() {
+        tick(null);
+    }
+
+    /**
+     * @param onChanged 会话状态发生变化时回调（可能在后台线程），
+     *                  让前台界面立刻在「已登录」和「登录已过期」之间切换；可为 null
+     */
+    static void tick(Runnable onChanged) {
         if (!Jxut.isLoggedIn()) {
             return;
         }
+        boolean wasStale = Jxut.sessionStale();
         Jxut.Probe p = Jxut.probe();
         if (p.ok) {
             Store.putLong("keepalive_at", System.currentTimeMillis());
             Jxut.clearStale();
             Log.i(TAG, "session alive");
+            if (wasStale) {
+                fire(onChanged);
+            }
             return;
         }
         try {
@@ -80,6 +92,9 @@ public class KeepAliveReceiver extends BroadcastReceiver {
             Store.putLong("keepalive_at", System.currentTimeMillis());
             Jxut.clearStale();
             Log.i(TAG, "session renewed");
+            if (wasStale) {
+                fire(onChanged);
+            }
             return;
         }
         if (!p.known) {
@@ -88,9 +103,35 @@ public class KeepAliveReceiver extends BroadcastReceiver {
             Log.i(TAG, "probe inconclusive, skip auto login url=" + p.url);
             return;
         }
+        // 明确判定会话失效：记 stale 并立刻通知界面刷新，
+        // 不能让首页/我的页面继续显示「已登录」。logged_in 标志仍然保留，
+        // 保活闹钟与自动重登链路照常继续。
+        Jxut.logoutSoft();
+        Context ctx = Store.ctx();
+        if (ctx != null) {
+            NotifyHelper.notifyLoginExpired(ctx);
+        }
         Log.i(TAG, "session expired, try auto login allowed=" + AutoLogin.allowed());
+        fire(onChanged);
         if (AutoLogin.allowed()) {
-            AutoLogin.runAsync(null);
+            AutoLogin.runAsync((ok, msg) -> {
+                // 成功时 saveSession 已清 stale；失败（人脸拦截/验证码/密码错）保持过期
+                if (!ok) {
+                    Jxut.logoutSoft();
+                }
+                Log.i(TAG, "auto login finished ok=" + ok + " msg=" + msg);
+                fire(onChanged);
+            });
+        }
+    }
+
+    private static void fire(Runnable r) {
+        if (r == null) {
+            return;
+        }
+        try {
+            r.run();
+        } catch (Throwable ignored) {
         }
     }
 }

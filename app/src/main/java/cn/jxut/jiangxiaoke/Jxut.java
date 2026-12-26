@@ -463,6 +463,11 @@ public final class Jxut {
         Store.putLong("session_stale_at", System.currentTimeMillis());
     }
 
+    /** 会话是否可用：不只是「曾经登录过」，还得没被判过期（stale） */
+    public static boolean sessionValid() {
+        return isLoggedIn() && !sessionStale();
+    }
+
     /** 会话曾经探测失败、还在等后台续期。仅用于诊断与提示，不影响 isLoggedIn() */
     public static boolean sessionStale() {
         return Store.getLong("session_stale_at", 0) > 0;

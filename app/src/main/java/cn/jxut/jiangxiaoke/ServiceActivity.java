@@ -62,8 +62,8 @@ public class ServiceActivity extends BaseActivity {
     // ==================== 加载 ====================
 
     private void load() {
-        if (!Jxut.isLoggedIn()) {
-            subtitle.setText("未登录");
+        if (!Jxut.sessionValid()) {
+            subtitle.setText(Jxut.isLoggedIn() ? "登录已过期，请重新登录" : "未登录");
             render();
             return;
         }
@@ -129,8 +129,8 @@ public class ServiceActivity extends BaseActivity {
     }
 
     private String subtitleText() {
-        if (!Jxut.isLoggedIn()) {
-            return "未登录，部分数据不可用";
+        if (!Jxut.sessionValid()) {
+            return Jxut.isLoggedIn() ? "登录已过期，请重新登录" : "未登录，部分数据不可用";
         }
         if (!loadError.isEmpty()) {
             return loadError;
@@ -150,11 +150,13 @@ public class ServiceActivity extends BaseActivity {
 
     private void render() {
         content.removeAllViews();
-        if (!Jxut.isLoggedIn()) {
-            content.addView(hintCard("还没有登录校内账号",
-                    "校园服务的数据来自门户接口，需要先登录一次。登录后这里会自动同步学籍、"
+        if (!Jxut.sessionValid()) {
+            boolean expired = Jxut.isLoggedIn();
+            content.addView(hintCard(expired ? "登录已过期" : "还没有登录校内账号",
+                    expired ? "当前登录状态已失效，重新登录后这里会重新同步学籍、缴费、借阅和成绩。"
+                            : "校园服务的数据来自门户接口，需要先登录一次。登录后这里会自动同步学籍、"
                             + "缴费、借阅和成绩。"));
-            content.addView(primaryButton("去登录", () -> startActivity(
+            content.addView(primaryButton(expired ? "重新登录" : "去登录", () -> startActivity(
                     new Intent(this, LoginActivity.class))));
             renderModules();
             return;

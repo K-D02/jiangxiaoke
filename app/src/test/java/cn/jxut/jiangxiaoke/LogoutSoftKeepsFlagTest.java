@@ -85,4 +85,75 @@ public class LogoutSoftKeepsFlagTest {
         Jxut.logoutSoft();
         assertTrue("KeepAliveReceiver 不能因为软失效就直接 return", Jxut.isLoggedIn());
     }
+
+    // ==================== 界面不能把「已失效」显示成「已登录」 ====================
+
+    @Test
+    public void sessionValidOnlyWhenFresh() {
+        assertFalse("没登录过 → 会话不可用", Jxut.sessionValid());
+        Jxut.saveSession("20230001", "林小北");
+        assertTrue("刚登录/探测通过 → 会话可用", Jxut.sessionValid());
+        Jxut.logoutSoft();
+        assertFalse("判过期后 sessionValid 必须为 false", Jxut.sessionValid());
+        assertTrue("但 logged_in 仍保留给保活链路用", Jxut.isLoggedIn());
+        Jxut.clearStale();
+        assertTrue("续期成功后恢复可用", Jxut.sessionValid());
+    }
+
+    @Test
+    public void homeStatusNeverClaimsLoggedInWhenStale() {
+        // 真有效才显示「已登录 · 姓名」
+        assertEquals("已登录 · 林小北",
+                MainActivity.homeStatusLine(true, false, "林小北", Session.RESUME_QR, false, false, true));
+
+        // 扫码过期：不能出现「已登录」，要说清过期与恢复方式
+        String qr = MainActivity.homeStatusLine(true, true, "林小北", Session.RESUME_QR, false, false, true);
+        assertTrue(qr.startsWith("登录已过期"));
+        assertFalse(qr.contains("已登录"));
+        assertTrue(qr.contains("扫码"));
+
+        // 密码登录即将自动恢复：显示「正在自动恢复」，而不是「已登录」
+        String auto = MainActivity.homeStatusLine(true, true, "林小北", Session.RESUME_AUTO, true, false, true);
+        assertEquals("正在自动恢复登录…", auto);
+        assertFalse(auto.contains("已登录"));
+
+        // 自动重登被学校人脸拦截 / 短信通道
+        assertTrue(MainActivity.homeStatusLine(true, true, "林小北", Session.RESUME_QR, false, true, true)
+                .contains("登录已过期"));
+        assertTrue(MainActivity.homeStatusLine(true, true, "林小北", Session.RESUME_SMS, false, false, true)
+                .contains("验证码"));
+
+        // 彻底没登录
+        assertEquals("未登录 · 点此登录",
+                MainActivity.homeStatusLine(false, false, "", Session.RESUME_NONE, false, false, false));
+        assertTrue(MainActivity.homeStatusLine(false, false, "", Session.RESUME_NONE, false, false, true)
+                .contains("同步登录"));
+    }
+
+    @Test
+    public void profileHeaderShowsExpiredInsteadOfLoggedIn() {
+        // 有效：姓名 + 学号
+        String[] ok = MainActivity.profileHeader(true, false, "林小北", "20230001", Session.RESUME_QR, false);
+        assertEquals("林小北", ok[0]);
+        assertEquals("学号 20230001", ok[1]);
+
+        // 过期：标题必须是「登录已过期」，不能再显示姓名当已登录
+        String[] expired = MainActivity.profileHeader(true, true, "林小北", "20230001", Session.RESUME_QR, false);
+        assertEquals("登录已过期", expired[0]);
+        assertFalse(expired[0].contains("已登录"));
+        assertTrue("要说明上次是谁", expired[1].contains("林小北"));
+        assertTrue("要给出恢复入口", expired[1].contains("微信扫码"));
+        assertFalse("副标题不能写成已登录状态", expired[1].contains("已登录"));
+
+        // 短信 / 人脸 / 普通过期
+        assertTrue(MainActivity.profileHeader(true, true, "林小北", "", Session.RESUME_SMS, false)[1]
+                .contains("验证码"));
+        assertTrue(MainActivity.profileHeader(true, true, "林小北", "", Session.RESUME_NONE, true)[1]
+                .contains("人脸"));
+        assertTrue(MainActivity.profileHeader(true, true, "林小北", "", Session.RESUME_NONE, false)[1]
+                .contains("重新登录"));
+
+        // 没登录过
+        assertEquals("未登录", MainActivity.profileHeader(false, false, "", "", Session.RESUME_NONE, false)[0]);
+    }
 }
