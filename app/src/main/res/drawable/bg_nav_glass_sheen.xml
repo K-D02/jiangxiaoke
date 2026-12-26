@@ -9,7 +9,7 @@
                 android:angle="315"
                 android:centerColor="#00FFFFFF"
                 android:endColor="#26FFFFFF"
-                android:startColor="#4DFFFFFF" />
+                android:startColor="#40FFFFFF" />
             <corners android:radius="26dp" />
         </shape>
     </item>
@@ -23,7 +23,7 @@
             <gradient
                 android:angle="270"
                 android:endColor="#00FFFFFF"
-                android:startColor="#A6FFFFFF" />
+                android:startColor="#73FFFFFF" />
             <corners android:radius="26dp" />
         </shape>
     </item>

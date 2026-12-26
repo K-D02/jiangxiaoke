@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 悬浮玻璃导航的选中滑块：圆角胶囊，颜色随主题 -->
+<!-- 悬浮玻璃导航的选中胶囊：像参考样式那样裹住图标+文字（近满格高度的圆角胶囊），
+     中性磨砂高光色，主题色由图标与文字体现 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="?attr/jx_nav_indicator" />
-    <corners android:radius="16dp" />
+    <corners android:radius="22dp" />
 </shape>

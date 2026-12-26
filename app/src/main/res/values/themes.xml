@@ -73,10 +73,10 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#8CFFFFFF</item>
-        <item name="jx_glass_stroke">#99FFFFFF</item>
+        <item name="jx_glass">#C7FFFFFF</item>
+        <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FF2757C4</item>
-        <item name="jx_nav_indicator">#2B2757C4</item>
+        <item name="jx_nav_indicator">#1F0F172A</item>
     </style>
 
     <!-- 森野绿（Theme.JiangXiaoKe.Forest） -->
@@ -151,10 +151,10 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#8CFFFFFF</item>
-        <item name="jx_glass_stroke">#99FFFFFF</item>
+        <item name="jx_glass">#C7FFFFFF</item>
+        <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FF1F8A62</item>
-        <item name="jx_nav_indicator">#2B1F8A62</item>
+        <item name="jx_nav_indicator">#1F0F172A</item>
     </style>
 
     <!-- 落日橙（Theme.JiangXiaoKe.Sunset） -->
@@ -229,10 +229,10 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#8CFFFFFF</item>
-        <item name="jx_glass_stroke">#99FFFFFF</item>
+        <item name="jx_glass">#C7FFFFFF</item>
+        <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FFD4612A</item>
-        <item name="jx_nav_indicator">#2BD4612A</item>
+        <item name="jx_nav_indicator">#1F0F172A</item>
     </style>
 
     <!-- 樱花粉（Theme.JiangXiaoKe.Sakura） -->
@@ -307,10 +307,10 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#8CFFFFFF</item>
-        <item name="jx_glass_stroke">#99FFFFFF</item>
+        <item name="jx_glass">#C7FFFFFF</item>
+        <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FFC64A7B</item>
-        <item name="jx_nav_indicator">#2BC64A7B</item>
+        <item name="jx_nav_indicator">#1F0F172A</item>
     </style>
 
     <!-- 深海青（Theme.JiangXiaoKe.Teal） -->
@@ -385,10 +385,10 @@
         <item name="jx_course_4_bar">#FF6F5AC8</item>
         <item name="jx_course_5_fill">#FFE6F3F7</item>
         <item name="jx_course_5_bar">#FF1B8AA0</item>
-        <item name="jx_glass">#8CFFFFFF</item>
-        <item name="jx_glass_stroke">#99FFFFFF</item>
+        <item name="jx_glass">#C7FFFFFF</item>
+        <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FF0E7A84</item>
-        <item name="jx_nav_indicator">#2B0E7A84</item>
+        <item name="jx_nav_indicator">#1F0F172A</item>
     </style>
 
     <!-- 曜石黑（Theme.JiangXiaoKe.Dark） -->
@@ -463,10 +463,10 @@
         <item name="jx_course_4_bar">#FFA691F0</item>
         <item name="jx_course_5_fill">#FF14313A</item>
         <item name="jx_course_5_bar">#FF4FC3D9</item>
-        <item name="jx_glass">#991A212D</item>
-        <item name="jx_glass_stroke">#66FFFFFF</item>
+        <item name="jx_glass">#B81A212D</item>
+        <item name="jx_glass_stroke">#80FFFFFF</item>
         <item name="jx_nav_active">#FF8FB0FF</item>
-        <item name="jx_nav_indicator">#2B7FA3FF</item>
+        <item name="jx_nav_indicator">#24FFFFFF</item>
     </style>
 
     <style name="Theme.JiangXiaoKe.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">

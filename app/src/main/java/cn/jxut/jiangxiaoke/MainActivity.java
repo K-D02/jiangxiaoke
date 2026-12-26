@@ -442,7 +442,14 @@ public class MainActivity extends BaseActivity {
         if (w <= 0 || count <= 0) {
             return;
         }
-        int iw = navIndicator.getWidth() > 0 ? navIndicator.getWidth() : dp(46);
+        // 选中胶囊像参考样式那样裹住整个页签（图标 + 文字）：宽度 = 每格宽 - 两侧各 5dp，高 44dp
+        int iw = Math.max(dp(40), w / count - dp(10));
+        ViewGroup.LayoutParams lp = navIndicator.getLayoutParams();
+        if (lp.width != iw || lp.height != dp(44)) {
+            lp.width = iw;
+            lp.height = dp(44);
+            navIndicator.setLayoutParams(lp);
+        }
         float target = w * (index + 0.5f) / count - iw / 2f;
         cancelNavSprings();
         if (!animate) {
@@ -460,8 +467,8 @@ public class MainActivity extends BaseActivity {
         navSlideSpring.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS);
         navSlideSpring.start();
         // 果冻形变第一波：起步时横向拉长、纵向压扁，低阻尼弹簧带回弹地弹回原形
-        navIndicator.setScaleX(1.42f);
-        navIndicator.setScaleY(0.74f);
+        navIndicator.setScaleX(1.2f);
+        navIndicator.setScaleY(0.86f);
         navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
         navJellyX.setSpring(new SpringForce(1f)
                 .setStiffness(300f)
@@ -491,8 +498,8 @@ public class MainActivity extends BaseActivity {
             navJellyY.cancel();
             navJellyY = null;
         }
-        navIndicator.setScaleX(1.18f);
-        navIndicator.setScaleY(0.88f);
+        navIndicator.setScaleX(1.09f);
+        navIndicator.setScaleY(0.93f);
         navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
         navJellyX.setSpring(new SpringForce(1f)
                 .setStiffness(420f)
