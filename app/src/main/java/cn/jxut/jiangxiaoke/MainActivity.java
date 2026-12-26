@@ -495,8 +495,8 @@ public class MainActivity extends BaseActivity {
     }
 
     private static final String STATE_TAB = "jx_selected_tab";
-    /** 悬浮导航（54dp 高 + 12dp 底距 + 阴影）覆盖的高度，滚动内容底部要留出来 */
-    private static final int FLOATING_NAV_INSET_DP = 80;
+    /** 悬浮导航（58dp 高 + 20dp 底距 + 阴影）覆盖的高度，滚动内容底部要留出来 */
+    private static final int FLOATING_NAV_INSET_DP = 90;
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
