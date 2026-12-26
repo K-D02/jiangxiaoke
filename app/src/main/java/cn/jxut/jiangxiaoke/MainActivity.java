@@ -417,17 +417,18 @@ public class MainActivity extends BaseActivity {
         View root = findViewById(R.id.mainRoot);
         boolean dark = ThemeKit.isDark(ThemeKit.current(this));
         if (navBackdrop != null) {
-            // 底栏玻璃板：磨砂 4.2dp、斜面带宽 14dp、边缘折射 6.5dp、色散 0.42
-            navBackdrop.configure(3.6f, 16f, 10f, 0.55f, 1.05f, dark ? 1.35f : 1.5f,
-                    dark ? 0x59101722 : 0x30FFFFFF);
+            // 底栏玻璃板：强磨砂 11dp 把背后文字化成柔和光斑，65% 白/深色染色压住对比干扰，
+            // 仍保留 16dp 斜面与边缘折射/色散（可读性优先，玻璃质感不退）
+            navBackdrop.configure(11f, 16f, 10f, 0.5f, 1.0f, dark ? 1.3f : 1.42f,
+                    dark ? 0xA6101722 : 0xA6FFFFFF);
             boolean ok = navBackdrop.enable(root, content, 0);
             navBackdrop.setVisibility(ok ? View.VISIBLE : View.GONE);
         }
         if (navIndicator instanceof NavGlassBackdropView) {
             NavGlassBackdropView cap = (NavGlassBackdropView) navIndicator;
-            // 选中胶囊：更薄更透的玻璃泡，光圈更亮，棱镜色散略强
-            cap.configure(3.0f, 11f, 7f, 0.6f, 1.45f, dark ? 1.3f : 1.45f,
-                    dark ? 0x40FFFFFF : 0x33FFFFFF);
+            // 选中胶囊：磨砂更细（9dp）+ 更实染色（浅色 78% 白 / 深色 32% 白）托住选中图标与文字，亮边高光保留
+            cap.configure(9f, 11f, 7f, 0.5f, 1.35f, dark ? 1.25f : 1.4f,
+                    dark ? 0x521E2A3C : 0xC7FFFFFF);
             cap.enable(root, content, R.drawable.bg_nav_indicator);
         }
         // 页面滚动时实时重采样玻璃下的内容
