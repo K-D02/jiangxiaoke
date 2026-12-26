@@ -25,7 +25,7 @@
         android:layout_marginEnd="40dp"
         android:layout_marginBottom="26dp"
         android:background="@drawable/bg_nav_glass"
-        android:clipToOutline="true"
+        android:clipToOutline="false"
         android:elevation="12dp"
         android:outlineProvider="background">
 

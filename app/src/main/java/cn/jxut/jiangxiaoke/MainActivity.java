@@ -421,15 +421,17 @@ public class MainActivity extends BaseActivity {
             // 仍保留 16dp 斜面与边缘折射/色散（可读性优先，玻璃质感不退）
             navBackdrop.configure(11f, 16f, 10f, 0.5f, 1.0f, dark ? 1.3f : 1.42f,
                     dark ? 0xA6101722 : 0xA6FFFFFF);
+            navBackdrop.setSheen(0f);
             boolean ok = navBackdrop.enable(root, content, 0);
             navBackdrop.setVisibility(ok ? View.VISIBLE : View.GONE);
         }
         if (navIndicator instanceof NavGlassBackdropView) {
             NavGlassBackdropView cap = (NavGlassBackdropView) navIndicator;
-            // 选中胶囊：清透冷灰磨砂玻璃泡（浅色 25% 灰蓝 / 深色 32% 深蓝），
-            // 比白色底栏略深形成清晰轮廓；高折射 + 强色散 + 亮边高光，让滑块一眼看得出是玻璃
-            cap.configure(12f, 15f, 13f, 0.65f, 1.9f, dark ? 1.35f : 1.5f,
-                    dark ? 0x66324766 : 0x40596A80);
+            // 选中胶囊：更清透的冷灰蓝玻璃泡（浅色 20% 灰蓝 / 深色 40% 蓝灰），
+            // 内部加斜向镜面辉光（sheen）与强边缘折射/色散/亮边，自身就像一块凸起的液态玻璃
+            cap.configure(11f, 15f, 14f, 0.7f, 2.1f, dark ? 1.35f : 1.5f,
+                    dark ? 0x66324766 : 0x33596982);
+            cap.setSheen(dark ? 0.34f : 0.46f);
             cap.enable(root, content, R.drawable.bg_nav_indicator);
         }
         // 页面滚动时实时重采样玻璃下的内容

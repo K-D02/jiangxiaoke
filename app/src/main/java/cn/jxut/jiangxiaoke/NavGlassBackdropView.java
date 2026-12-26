@@ -43,6 +43,7 @@ public class NavGlassBackdropView extends View {
             "uniform float specStrength;\n" +
             "uniform float4 tintColor;\n" +
             "uniform float satFactor;\n" +
+            "uniform float sheen;\n" +
             "float sdRoundBox(float2 p, float2 b, float r) {\n" +
             "    float2 q = abs(p) - b + r;\n" +
             "    return length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r;\n" +
@@ -81,6 +82,9 @@ public class NavGlassBackdropView extends View {
             "    float amount = 1.0 + (satFactor - 1.0) * mix(0.3, 1.0, room * hl);\n" +
             "    col = clamp(mix(float3(lum), col, amount), float3(0.0), float3(1.0));\n" +
             "    col = mix(col, tintColor.rgb, tintColor.a);\n" +
+            "    float2 q = coord / sz;\n" +
+            "    float diag = clamp(1.0 - (q.x * 0.55 + q.y * 0.95), 0.0, 1.0);\n" +
+            "    col += float3(sheen * diag * diag * cov);\n" +
             "    float facing = dot(n, -lightDir);\n" +
             "    float lobeF = pow(max(facing, 0.0), 3.2);\n" +
             "    float lobeB = pow(max(-facing, 0.0), 3.2);\n" +
@@ -103,6 +107,7 @@ public class NavGlassBackdropView extends View {
     private float dispersion = 0.42f;
     private float specStrength = 0.95f;
     private float saturation = 1.38f;
+    private float sheen = 0f;
     private int tintColor = 0x3DFFFFFF;
 
     private View source;
@@ -138,6 +143,11 @@ public class NavGlassBackdropView extends View {
         this.specStrength = specStrength;
         this.saturation = saturation;
         this.tintColor = tintColor;
+    }
+
+    /** 玻璃体内部的斜向镜面辉光强度（0 关闭；选中胶囊用，让玻璃泡自身带光泽，而不是只靠边缘反光） */
+    public void setSheen(float sheen) {
+        this.sheen = sheen;
     }
 
     /**
@@ -208,6 +218,7 @@ public class NavGlassBackdropView extends View {
             shader.setFloatUniform("lightDir", lx, ly);
             shader.setFloatUniform("specStrength", specStrength);
             shader.setFloatUniform("satFactor", saturation);
+            shader.setFloatUniform("sheen", sheen);
             shader.setFloatUniform("tintColor",
                     Color.red(tintColor) / 255f, Color.green(tintColor) / 255f,
                     Color.blue(tintColor) / 255f, Color.alpha(tintColor) / 255f);
