@@ -19,8 +19,8 @@ android {
         applicationId "cn.jxut.jiangxiaoke"
         minSdk 24
         targetSdk 34
-        versionCode 79
-        versionName "2.9.9"
+        versionCode 80
+        versionName "2.9.10"
         vectorDrawables.useSupportLibrary = true
     }
 

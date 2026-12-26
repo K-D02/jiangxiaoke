@@ -426,9 +426,10 @@ public class MainActivity extends BaseActivity {
         }
         if (navIndicator instanceof NavGlassBackdropView) {
             NavGlassBackdropView cap = (NavGlassBackdropView) navIndicator;
-            // 选中胶囊：磨砂更细（9dp）+ 更实染色（浅色 78% 白 / 深色 32% 白）托住选中图标与文字，亮边高光保留
-            cap.configure(9f, 11f, 7f, 0.5f, 1.35f, dark ? 1.25f : 1.4f,
-                    dark ? 0x521E2A3C : 0xC7FFFFFF);
+            // 选中胶囊：清透冷灰磨砂玻璃泡（浅色 25% 灰蓝 / 深色 32% 深蓝），
+            // 比白色底栏略深形成清晰轮廓；高折射 + 强色散 + 亮边高光，让滑块一眼看得出是玻璃
+            cap.configure(12f, 15f, 13f, 0.65f, 1.9f, dark ? 1.35f : 1.5f,
+                    dark ? 0x66324766 : 0x40596A80);
             cap.enable(root, content, R.drawable.bg_nav_indicator);
         }
         // 页面滚动时实时重采样玻璃下的内容
