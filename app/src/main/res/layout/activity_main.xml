@@ -29,7 +29,17 @@
         android:elevation="12dp"
         android:outlineProvider="background">
 
-        <View
+        <!-- 液态玻璃透镜板（API 33+ AGSL）：实时采样底下的页面内容做模糊 + 边缘折射 + 色散 +
+             菲涅尔高光，盖住父容器的静态玻璃底；低版本保持 GONE，用 bg_nav_glass 兜底 -->
+        <cn.jxut.jiangxiaoke.NavGlassBackdropView
+            android:id="@+id/navBackdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="gone" />
+
+        <cn.jxut.jiangxiaoke.NavGlassBackdropView
             android:id="@+id/navIndicator"
             android:layout_width="96dp"
             android:layout_height="44dp"

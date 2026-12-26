@@ -1,11 +1,30 @@
 # 江小科 · 江西科技学院校园助手（Android）
 
-一个真正接入江西科技学院校园系统的原生 Android 客户端。安装包：[JiangXiaoKe-v2.9.7.apk](https://github.com/K-D02/jiangxiaoke/releases/download/v2.9.7/JiangXiaoKe-v2.9.7.apk)（含离线中文 OCR 模型；签名已校验）。
+一个真正接入江西科技学院校园系统的原生 Android 客户端。安装包：[JiangXiaoKe-v2.9.8.apk](https://github.com/K-D02/jiangxiaoke/releases/download/v2.9.8/JiangXiaoKe-v2.9.8.apk)（含离线中文 OCR 模型；签名已校验）。
 
 五个主页面：**首页 / 课表 / 电费 / 快递 / 我的**（底部为**悬浮玻璃导航**），外加一个**校园服务大厅**（门户接口的原生入口）、一个**课表截图导入页**、一个**外观与提醒设置页**、**三个桌面课表小组件**，以及**6 套主题配色**与**课前/锁屏/座位/灵动岛提醒**。
 
 源码仓库：[github.com/K-D02/jiangxiaoke](https://github.com/K-D02/jiangxiaoke) · 开源协议：[MIT License](LICENSE)（详见文末「十、开源协议」）。
 
+> **2.9.8（真·背景采样液态玻璃：AGSL 透镜折射 + 色散 + 实时模糊）**
+>
+> - 新增 `NavGlassBackdropView`（Android 13 / API 33+，AGSL 单 pass `RenderEffect`）：`onDraw` 把压在玻璃
+>   下面的页面内容（根容器底色 + `content` 整棵视图树，公开 `View.draw` 实时重放）画进玻璃自己的绘制层，
+>   由系统作为着色器 `content` 输入采样，**零位图回读**；内层 `RenderEffect` 做高斯模糊（磨砂），外层
+>   `RuntimeShader` 按圆角矩形 SDF 算边缘法线与逆幂厚度剖面：沿内法线折射（边缘压缩出内侧镜像）、
+>   RGB 三通道错位棱镜色散、vibrancy 饱和度提升、玻璃染色、迎光/背光两瓣菲涅尔亮边 + 迎光内侧辉光、
+>   底部厚度内阴影。
+> - 双层玻璃：底栏整块玻璃（`navBackdrop`，磨砂 3.6dp / 斜面 16dp / 折射 10dp / 色散 0.55）与选中胶囊
+>   （`navIndicator` 本身，磨砂 3.0dp / 斜面 11dp / 折射 7dp / 色散 0.6，光边更亮）各自实时采样页面内容；
+>   页面滚动（`OnScrollChangedListener`）与切页淡入动画每帧都会触发重采样，滑动胶囊时折射同步更新。
+> - 6 套主题：浅色玻璃 19% 白染色、深色 35% 深蓝黑；选中胶囊浅色 20% 白 / 深色 25% 白（按
+>   `ThemeKit.isDark` 切换）。API < 33 或着色器构建失败自动退回原 XML 静态玻璃（`bg_nav_glass` /
+>   `bg_nav_indicator` / 罩面），不影响启动。
+> - 实测 MuMu（Android 15 / API 35）：玻璃内可见实时磨砂模糊的页面文字/卡片，滚动即更新；切页与果冻
+>   滑动时折射同步；`dumpsys gfxinfo` 50th 5ms / 90th 18ms，58 帧仅 1 帧 jank；295 项单测通过。
+> - 光学模型参考（按许可致谢，未引入其源码或二进制）：Kyant0/AndroidLiquidGlass（Apache-2.0）与
+>   QWEA0/Liquid-Glass-Android（MIT，Copyright (c) 2025-2026 pandadog）。
+>
 > **2.9.7（高刷新率 120Hz 选项 + 选中胶囊玻璃质感）**
 >
 > - 设置页「外观主题」下新增**高刷新率（120Hz）**开关（`HighRefresh`）：开启后给本应用窗口设置屏幕支持的最高
@@ -1267,6 +1286,12 @@ app/src/main/java/cn/jxut/jiangxiaoke/
 ## 十、开源协议
 
 本项目基于 [MIT License](LICENSE) 开源（Copyright (c) 2026 K-D02）。
+
+液态玻璃光学模型参考以下开源项目，仅借鉴其 SDF 折射 / 色散 / 光照思路，在 Android View 体系自行实现
+`NavGlassBackdropView` 与 AGSL 着色器，未引入其源码或二进制依赖：
+
+- [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（Apache-2.0）
+- [QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)（MIT，Copyright (c) 2025-2026 pandadog）
 
 - 你可以自由使用、修改、分发、商用本项目的代码，但需保留 `LICENSE` 文件与版权声明。
 - 软件按「现状」提供，不附带任何明示或默示的担保；使用产生的后果由使用者自行承担（见「九、免责声明」）。

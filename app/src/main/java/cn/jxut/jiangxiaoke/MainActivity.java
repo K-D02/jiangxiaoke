@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.graphics.Color;
@@ -64,6 +65,8 @@ public class MainActivity extends BaseActivity {
     private BottomNavigationView nav;
     /** 底部导航选中滑块（在玻璃底与图标之间滑动） */
     private View navIndicator;
+    /** 液态玻璃透镜板（API 33+）：实时折射底下的页面内容 */
+    private NavGlassBackdropView navBackdrop;
     /** 胶囊滑块的果冻弹性：横移弹簧 + 拉长/压扁回弹弹簧 */
     private SpringAnimation navSlideSpring;
     private SpringAnimation navJellyX;
@@ -134,6 +137,7 @@ public class MainActivity extends BaseActivity {
         content = findViewById(R.id.content);
         nav = findViewById(R.id.nav);
         navIndicator = findViewById(R.id.navIndicator);
+        navBackdrop = findViewById(R.id.navBackdrop);
         week = Timetable.currentWeek();
 
         nav.setOnItemSelectedListener(item -> {
@@ -147,6 +151,7 @@ public class MainActivity extends BaseActivity {
                 ? savedInstanceState.getInt(STATE_TAB, R.id.tab_home) : R.id.tab_home;
         nav.setSelectedItemId(restoreTab);
         compactNavItems();
+        setupLiquidGlass();
         handleTabIntent(getIntent());
         // 首次布局拿到宽度才能算出各页签中心：直接落位，不做入场滑动
         nav.post(() -> moveNavIndicator(navIndexOf(nav.getSelectedItemId()), false));
@@ -401,6 +406,45 @@ public class MainActivity extends BaseActivity {
         toast("再按一次返回退出");
     }
 
+    /**
+     * 液态玻璃（API 33+）：底栏整块玻璃与选中胶囊各自挂 AGSL 透镜 RenderEffect，
+     * 实时采样后面的页面内容做磨砂模糊 + 边缘折射 + RGB 色散 + 菲涅尔亮边；低版本沿用 XML 静态玻璃底。
+     */
+    private void setupLiquidGlass() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        View root = findViewById(R.id.mainRoot);
+        boolean dark = ThemeKit.isDark(ThemeKit.current(this));
+        if (navBackdrop != null) {
+            // 底栏玻璃板：磨砂 4.2dp、斜面带宽 14dp、边缘折射 6.5dp、色散 0.42
+            navBackdrop.configure(3.6f, 16f, 10f, 0.55f, 1.05f, dark ? 1.35f : 1.5f,
+                    dark ? 0x59101722 : 0x30FFFFFF);
+            boolean ok = navBackdrop.enable(root, content, 0);
+            navBackdrop.setVisibility(ok ? View.VISIBLE : View.GONE);
+        }
+        if (navIndicator instanceof NavGlassBackdropView) {
+            NavGlassBackdropView cap = (NavGlassBackdropView) navIndicator;
+            // 选中胶囊：更薄更透的玻璃泡，光圈更亮，棱镜色散略强
+            cap.configure(3.0f, 11f, 7f, 0.6f, 1.45f, dark ? 1.3f : 1.45f,
+                    dark ? 0x40FFFFFF : 0x33FFFFFF);
+            cap.enable(root, content, R.drawable.bg_nav_indicator);
+        }
+        // 页面滚动时实时重采样玻璃下的内容
+        content.getViewTreeObserver().addOnScrollChangedListener(this::invalidateLiquidGlass);
+        invalidateLiquidGlass();
+    }
+
+    /** 内容动了（滚动/切页/切页淡入）就让两块玻璃重新采样 */
+    private void invalidateLiquidGlass() {
+        if (navBackdrop != null && navBackdrop.getVisibility() == View.VISIBLE) {
+            navBackdrop.invalidate();
+        }
+        if (navIndicator != null) {
+            navIndicator.invalidate();
+        }
+    }
+
     /** 底栏收紧：Material 的标签组默认贴着胶囊底边，给每个页签加底部内边距把文字上提、贴近图标 */
     private void compactNavItems() {
         if (nav == null) {
@@ -585,11 +629,13 @@ public class MainActivity extends BaseActivity {
             target.setAlpha(0f);
             target.setTranslationY(dp(10));
             target.animate().alpha(1f).translationY(0f)
-                    .setDuration(190).setInterpolator(new DecelerateInterpolator()).start();
+                    .setDuration(190).setInterpolator(new DecelerateInterpolator())
+                    .setUpdateListener(a -> invalidateLiquidGlass()).start();
         } else {
             target.setAlpha(1f);
             target.setTranslationY(0f);
         }
+        invalidateLiquidGlass();
     }
 
     private static final String STATE_TAB = "jx_selected_tab";
