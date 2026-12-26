@@ -21,11 +21,15 @@ public abstract class BaseActivity extends AppCompatActivity {
         appliedThemeId = ThemeKit.current(this);
         setTheme(ThemeKit.styleRes(appliedThemeId));
         super.onCreate(savedInstanceState);
+        // 高刷新率选项：开启了就优先给窗口要屏幕的最高刷新率（支持 120Hz 的屏幕跑满 120）
+        HighRefresh.apply(getWindow());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        // 从设置页开关回来时窗口偏好可能变了，这里再落一次
+        HighRefresh.apply(getWindow());
         int now = ThemeKit.current(this);
         if (now != appliedThemeId) {
             appliedThemeId = now;

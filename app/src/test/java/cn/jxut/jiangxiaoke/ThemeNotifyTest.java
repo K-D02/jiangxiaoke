@@ -199,6 +199,9 @@ public class ThemeNotifyTest {
         Context dark = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
         assertEquals(0xB81A212D, ThemeKit.attrColor(dark, R.attr.jx_glass));
         assertEquals(0x80FFFFFF, ThemeKit.attrColor(dark, R.attr.jx_glass_stroke));
+        // 选中胶囊是清透玻璃泡：底色只留 8% 中性色（深色 13% 白），质感来自自身高光与亮白边
+        assertEquals(0x140F172A, ThemeKit.attrColor(blue, R.attr.jx_nav_indicator));
+        assertEquals(0x21FFFFFF, ThemeKit.attrColor(dark, R.attr.jx_nav_indicator));
     }
 
     @Test
@@ -491,8 +494,8 @@ public class ThemeNotifyTest {
     public void receiverPostsClassReminderAndMarksDone() {
         Shadows.shadowOf((android.app.Application) app)
                 .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        // 不要跨午夜取「20 分钟后」的星期：23:40 之后会跑到明天，和「今天仍有这门课」校验对不上
         Calendar now = Calendar.getInstance();
-        now.add(Calendar.MINUTE, 20);
         Course c = course("测试课程", Timetable.dayOfWeekOf(now), 1, 2, "");
         Timetable.save(new ArrayList<>(Arrays.asList(c)));
 
@@ -582,6 +585,27 @@ public class ThemeNotifyTest {
                 .setAction(NotifyScheduler.ACTION_SEAT));
         assertEquals(0, Shadows.shadowOf(nm()).size());
         assertFalse(SeatStore.load().get(0).reminded);
+    }
+
+    @Test
+    public void highRefreshOptionPersistsPicksFastestModeAndHasSettingsSwitch() {
+        ThemeKit.select(app, 0);
+        HighRefresh.setEnabled(false);
+        assertFalse(HighRefresh.enabled());
+        SettingsActivity act = Robolectric.buildActivity(SettingsActivity.class)
+                .create().start().resume().get();
+        View sw = act.getWindow().getDecorView().findViewById(R.id.switchRefresh);
+        assertNotNull("设置页应有高刷新率开关", sw);
+        assertFalse(((android.widget.CompoundButton) sw).isChecked());
+        ((android.widget.CompoundButton) sw).setChecked(true);
+        assertTrue("打开后应持久化为开启", HighRefresh.enabled());
+        ((android.widget.CompoundButton) sw).setChecked(false);
+        assertFalse("关闭后应持久化为关闭", HighRefresh.enabled());
+        // 最高刷新率模式挑选：120 > 90 > 60；空列表返回 -1
+        assertEquals(1, HighRefresh.indexOfFastest(new float[]{60f, 120f, 90f}));
+        assertEquals(2, HighRefresh.indexOfFastest(new float[]{30f, 48f, 60f}));
+        assertEquals(-1, HighRefresh.indexOfFastest(new float[0]));
+        act.finish();
     }
 
     @Test

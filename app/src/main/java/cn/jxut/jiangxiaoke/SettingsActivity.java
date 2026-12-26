@@ -50,6 +50,8 @@ public class SettingsActivity extends BaseActivity {
     private SwitchMaterial switchInfo;
     private SwitchMaterial switchSeat;
     private SwitchMaterial switchIsland;
+    private SwitchMaterial switchRefresh;
+    private TextView refreshSub;
 
     /** 刷新开关状态时抑制监听，避免 setChecked 反过来写偏好、重排闹钟 */
     private boolean suppress;
@@ -77,6 +79,8 @@ public class SettingsActivity extends BaseActivity {
         switchInfo = findViewById(R.id.switchInfo);
         switchSeat = findViewById(R.id.switchSeat);
         switchIsland = findViewById(R.id.switchIsland);
+        switchRefresh = findViewById(R.id.switchRefresh);
+        refreshSub = findViewById(R.id.refreshSub);
 
         ((ImageButton) findViewById(R.id.settingsBack)).setOnClickListener(v -> finish());
         findViewById(R.id.rowNotifyPerm).setOnClickListener(v -> requestOrOpenNotifySettings());
@@ -203,6 +207,20 @@ public class SettingsActivity extends BaseActivity {
             NotifyPrefs.setSeatEnabled(this, on);
             afterToggle(on);
         });
+        switchRefresh.setOnCheckedChangeListener((b, on) -> {
+            if (suppress) {
+                return;
+            }
+            HighRefresh.setEnabled(on);
+            float rate = HighRefresh.apply(getWindow());
+            if (on) {
+                toast(rate > 0 ? "已开启高刷新率（本页 " + Math.round(rate) + "Hz）"
+                        : "已开启高刷新率，设备支持 120Hz 时自动生效");
+            } else {
+                toast("已关闭高刷新率，跟随系统");
+            }
+            refresh();
+        });
         switchIsland.setOnCheckedChangeListener((b, on) -> {
             if (suppress) {
                 return;
@@ -299,7 +317,14 @@ public class SettingsActivity extends BaseActivity {
         switchInfo.setChecked(NotifyPrefs.isInfoEnabled(this));
         switchSeat.setChecked(NotifyPrefs.isSeatEnabled(this));
         switchIsland.setChecked(NotifyPrefs.isIslandEnabled(this));
+        switchRefresh.setChecked(HighRefresh.enabled());
         suppress = false;
+
+        float maxRate = HighRefresh.maxRate(getWindow());
+        String hz = maxRate > 0 ? Math.round(maxRate) + "Hz" : "";
+        boolean on = HighRefresh.enabled();
+        refreshSub.setText((on ? "已开启 · 优先使用屏幕最高刷新率" : "优先使用屏幕最高刷新率，设备支持 120Hz 时可满帧")
+                + (hz.isEmpty() ? "" : "（本机最高 " + hz + "）"));
 
     }
 

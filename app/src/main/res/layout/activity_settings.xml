@@ -95,6 +95,48 @@
                 android:layout_marginTop="10dp"
                 android:orientation="vertical" />
 
+            <!-- 高刷新率（120Hz）：只作用于本应用窗口，不改系统设置 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_s"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="高刷新率（120Hz）"
+                        android:textColor="?attr/jx_text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/refreshSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="优先使用屏幕最高刷新率，设备支持 120Hz 时可满帧"
+                        android:textColor="?attr/jx_text_hint"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchRefresh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
             <!-- ==================== 通知提醒 ==================== -->
             <TextView
                 android:layout_width="wrap_content"
