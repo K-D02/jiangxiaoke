@@ -35,6 +35,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -61,6 +64,10 @@ public class MainActivity extends BaseActivity {
     private BottomNavigationView nav;
     /** 底部导航选中滑块（在玻璃底与图标之间滑动） */
     private View navIndicator;
+    /** 胶囊滑块的果冻弹性：横移弹簧 + 拉长/压扁回弹弹簧 */
+    private SpringAnimation navSlideSpring;
+    private SpringAnimation navJellyX;
+    private SpringAnimation navJellyY;
 
     private View homeView;
     private View scheduleView;
@@ -435,17 +442,51 @@ public class MainActivity extends BaseActivity {
         if (w <= 0 || count <= 0) {
             return;
         }
-        int iw = navIndicator.getWidth() > 0 ? navIndicator.getWidth() : dp(54);
+        int iw = navIndicator.getWidth() > 0 ? navIndicator.getWidth() : dp(46);
         float target = w * (index + 0.5f) / count - iw / 2f;
-        navIndicator.animate().cancel();
-        if (animate) {
-            navIndicator.animate()
-                    .translationX(target)
-                    .setDuration(260)
-                    .setInterpolator(new DecelerateInterpolator(1.8f))
-                    .start();
-        } else {
+        cancelNavSprings();
+        if (!animate) {
+            // 首次落位/尺寸变化直接放好，并清掉上一次残留的果冻形变
             navIndicator.setTranslationX(target);
+            navIndicator.setScaleX(1f);
+            navIndicator.setScaleY(1f);
+            return;
+        }
+        // 横移：阻尼略低于临界，到位时轻轻冲过头再弹回
+        navSlideSpring = new SpringAnimation(navIndicator, DynamicAnimation.TRANSLATION_X, target);
+        navSlideSpring.setSpring(new SpringForce(target)
+                .setStiffness(560f)
+                .setDampingRatio(0.66f));
+        navSlideSpring.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS);
+        navSlideSpring.start();
+        // 果冻形变：起步时横向拉长、纵向压扁，再靠低阻尼弹簧 Q 弹地弹回原形
+        navIndicator.setScaleX(1.32f);
+        navIndicator.setScaleY(0.82f);
+        navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
+        navJellyX.setSpring(new SpringForce(1f)
+                .setStiffness(260f)
+                .setDampingRatio(0.38f));
+        navJellyX.start();
+        navJellyY = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_Y, 1f);
+        navJellyY.setSpring(new SpringForce(1f)
+                .setStiffness(280f)
+                .setDampingRatio(0.4f));
+        navJellyY.start();
+    }
+
+    /** 连点/重建时先停掉还在跑的弹簧，从当前位置接着弹 */
+    private void cancelNavSprings() {
+        if (navSlideSpring != null) {
+            navSlideSpring.cancel();
+            navSlideSpring = null;
+        }
+        if (navJellyX != null) {
+            navJellyX.cancel();
+            navJellyX = null;
+        }
+        if (navJellyY != null) {
+            navJellyY.cancel();
+            navJellyY = null;
         }
     }
 
