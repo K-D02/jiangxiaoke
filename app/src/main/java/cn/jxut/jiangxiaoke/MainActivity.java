@@ -1311,12 +1311,17 @@ public class MainActivity extends BaseActivity {
         String text;
         if (!scheduleNote.isEmpty()) {
             text = scheduleNote;
-        } else if (!Jxut.isLoggedIn()) {
-            // 退出登录不该把课表一起关掉：课程本来就存在这台手机上，
+        } else if (!Jxut.sessionValid()) {
+            // 退出登录/会话失效都不该把课表一起关掉：课程本来就存在这台手机上，
             // 这里明确说一句「还能看」，用户才不会以为数据被清了。
             int n = Timetable.load().size();
-            text = n == 0 ? "未登录时也能手动添加课程，登录后可同步教务课表"
-                    : "本地缓存 " + n + " 门 · 退出登录仍可查看";
+            if (Jxut.isLoggedIn()) {
+                text = n == 0 ? "登录已过期 · 重新登录后可同步教务课表"
+                        : "本地缓存 " + n + " 门 · 登录已过期，重新登录后可同步";
+            } else {
+                text = n == 0 ? "未登录时也能手动添加课程，登录后可同步教务课表"
+                        : "本地缓存 " + n + " 门 · 退出登录仍可查看";
+            }
         } else if (Timetable.lastSyncAt() > 0) {
             int total = Timetable.load().size();
             // 课表是本地缓存，只有用户点 ↻ 才更新——这行字就是它的「保鲜期标签」，
@@ -1734,7 +1739,7 @@ public class MainActivity extends BaseActivity {
                     refreshHome();
                     Widgets.refreshAll(this);
                     boolean termChanged = !before.equals(Timetable.termMondayText());
-                    if (termChanged && Jxut.isLoggedIn()) {
+                    if (termChanged && Jxut.sessionValid()) {
                         toast("学期已保存，正在同步新学期课表…");
                         autoSyncSchedule();
                     } else {
@@ -3160,9 +3165,9 @@ public class MainActivity extends BaseActivity {
      * 用账号密码登录，总比什么都不发生强。
      */
     private void openLeave() {
-        if (!Jxut.isLoggedIn()) {
+        if (!Jxut.sessionValid()) {
             pendingLeaveAt = System.currentTimeMillis();
-            toast("先登录校内账号，登录后会自动打开请假系统");
+            toast(Jxut.isLoggedIn() ? "登录已过期，登录后会自动打开请假系统" : "先登录校内账号，登录后会自动打开请假系统");
             startActivity(new Intent(this, LoginActivity.class));
             return;
         }
