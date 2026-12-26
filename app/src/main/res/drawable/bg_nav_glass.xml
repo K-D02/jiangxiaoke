@@ -5,7 +5,7 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="?attr/jx_glass" />
-            <corners android:radius="29dp" />
+            <corners android:radius="26dp" />
             <stroke
                 android:width="1dp"
                 android:color="?attr/jx_glass_stroke" />
@@ -13,7 +13,7 @@
     </item>
     <!-- 顶部弧面高光：从亮到透明，让胶囊上沿有清亮折光 -->
     <item
-        android:bottom="28dp"
+        android:bottom="25dp"
         android:left="10dp"
         android:right="10dp"
         android:top="1dp">
@@ -22,7 +22,7 @@
                 android:angle="270"
                 android:endColor="#00FFFFFF"
                 android:startColor="#99FFFFFF" />
-            <corners android:radius="29dp" />
+            <corners android:radius="26dp" />
         </shape>
     </item>
     <!-- 底部内阴影：保留一点悬浮厚度，但比之前更轻 -->
@@ -30,20 +30,20 @@
         android:bottom="1dp"
         android:left="18dp"
         android:right="18dp"
-        android:top="43dp">
+        android:top="38dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
                 android:endColor="#14000000"
                 android:startColor="#00000000" />
-            <corners android:radius="29dp" />
+            <corners android:radius="26dp" />
         </shape>
     </item>
     <!-- 淡深色描边：浅色页面上一眼能看出玻璃边界，不至于糊成一片 -->
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <corners android:radius="29dp" />
+            <corners android:radius="26dp" />
             <stroke
                 android:width="1dp"
                 android:color="#1A0F172A" />

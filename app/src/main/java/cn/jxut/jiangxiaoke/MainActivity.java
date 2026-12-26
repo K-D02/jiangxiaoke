@@ -139,6 +139,7 @@ public class MainActivity extends BaseActivity {
         int restoreTab = savedInstanceState != null
                 ? savedInstanceState.getInt(STATE_TAB, R.id.tab_home) : R.id.tab_home;
         nav.setSelectedItemId(restoreTab);
+        compactNavItems();
         handleTabIntent(getIntent());
         // 首次布局拿到宽度才能算出各页签中心：直接落位，不做入场滑动
         nav.post(() -> moveNavIndicator(navIndexOf(nav.getSelectedItemId()), false));
@@ -391,6 +392,21 @@ public class MainActivity extends BaseActivity {
         }
         lastBackAt = now;
         toast("再按一次返回退出");
+    }
+
+    /** 底栏收紧：Material 的标签组默认贴着胶囊底边，给每个页签加底部内边距把文字上提、贴近图标 */
+    private void compactNavItems() {
+        if (nav == null) {
+            return;
+        }
+        int pad = dp(4);
+        for (int i = 0; i < nav.getMenu().size(); i++) {
+            View item = nav.findViewById(nav.getMenu().getItem(i).getItemId());
+            if (item != null) {
+                item.setPadding(item.getPaddingLeft(), item.getPaddingTop(),
+                        item.getPaddingRight(), pad);
+            }
+        }
     }
 
     /** 底部导航页签序号（0 起）；找不到返回 0 */
