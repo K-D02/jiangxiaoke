@@ -39,6 +39,17 @@
             android:clickable="false"
             android:focusable="false" />
 
+        <!-- 液态玻璃罩面（像 iOS 液态玻璃）：夹在选中胶囊和图标之间。
+             滑动时胶囊在这层玻璃光泽（镜面反光/透镜高光/折射亮环/内阴影）下面，
+             图标与文字则压在玻璃上面保持清晰；不设 clickable/focusable，不挡点击 -->
+        <View
+            android:id="@+id/navSheen"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_nav_glass_sheen"
+            android:clickable="false"
+            android:focusable="false" />
+
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/nav"
             android:layout_width="match_parent"

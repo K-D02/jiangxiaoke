@@ -452,30 +452,64 @@ public class MainActivity extends BaseActivity {
             navIndicator.setScaleY(1f);
             return;
         }
-        // 横移：阻尼略低于临界，到位时轻轻冲过头再弹回
+        // 横移：阻尼偏低，到位时明显冲过头再回弹一次
         navSlideSpring = new SpringAnimation(navIndicator, DynamicAnimation.TRANSLATION_X, target);
         navSlideSpring.setSpring(new SpringForce(target)
-                .setStiffness(560f)
-                .setDampingRatio(0.66f));
+                .setStiffness(500f)
+                .setDampingRatio(0.5f));
         navSlideSpring.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS);
         navSlideSpring.start();
-        // 果冻形变：起步时横向拉长、纵向压扁，再靠低阻尼弹簧 Q 弹地弹回原形
-        navIndicator.setScaleX(1.32f);
-        navIndicator.setScaleY(0.82f);
+        // 果冻形变第一波：起步时横向拉长、纵向压扁，低阻尼弹簧带回弹地弹回原形
+        navIndicator.setScaleX(1.42f);
+        navIndicator.setScaleY(0.74f);
         navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
         navJellyX.setSpring(new SpringForce(1f)
-                .setStiffness(260f)
-                .setDampingRatio(0.38f));
+                .setStiffness(300f)
+                .setDampingRatio(0.3f));
         navJellyX.start();
         navJellyY = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_Y, 1f);
         navJellyY.setSpring(new SpringForce(1f)
-                .setStiffness(280f)
-                .setDampingRatio(0.4f));
+                .setStiffness(320f)
+                .setDampingRatio(0.32f));
         navJellyY.start();
+        // 到位后再弹一次：落稳前轻轻压扁拉长，二次回弹收尾
+        navIndicator.removeCallbacks(navJellyAgain);
+        navIndicator.postDelayed(navJellyAgain, 210L);
     }
 
-    /** 连点/重建时先停掉还在跑的弹簧，从当前位置接着弹 */
+    /** 落位后的第二波果冻：幅度比第一波小，负责「再弹一次」 */
+    private final Runnable navJellyAgain = () -> {
+        if (nav == null || navIndicator == null) {
+            return;
+        }
+        // 上一波可能还没完全衰减，先停掉再从新起点弹
+        if (navJellyX != null) {
+            navJellyX.cancel();
+            navJellyX = null;
+        }
+        if (navJellyY != null) {
+            navJellyY.cancel();
+            navJellyY = null;
+        }
+        navIndicator.setScaleX(1.18f);
+        navIndicator.setScaleY(0.88f);
+        navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
+        navJellyX.setSpring(new SpringForce(1f)
+                .setStiffness(420f)
+                .setDampingRatio(0.3f));
+        navJellyX.start();
+        navJellyY = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_Y, 1f);
+        navJellyY.setSpring(new SpringForce(1f)
+                .setStiffness(440f)
+                .setDampingRatio(0.32f));
+        navJellyY.start();
+    };
+
+    /** 连点/重建时先停掉还在跑的弹簧与待触发的二次弹跳，从当前位置接着弹 */
     private void cancelNavSprings() {
+        if (navIndicator != null) {
+            navIndicator.removeCallbacks(navJellyAgain);
+        }
         if (navSlideSpring != null) {
             navSlideSpring.cancel();
             navSlideSpring = null;

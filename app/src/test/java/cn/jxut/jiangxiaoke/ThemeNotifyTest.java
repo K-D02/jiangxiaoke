@@ -191,14 +191,14 @@ public class ThemeNotifyTest {
         Context blue = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe);
         int glass = ThemeKit.attrColor(blue, R.attr.jx_glass);
         int stroke = ThemeKit.attrColor(blue, R.attr.jx_glass_stroke);
-        // 默认主题也是真正的半透明清透玻璃（55% 白）+ 35% 白色亮边，不再是一块不透明白胶囊
+        // 液态玻璃：约 55% 白玻璃底 + 60% 白亮边，高光/折射亮环在顶层罩面
         assertEquals(0x8CFFFFFF, glass);
         assertTrue("默认主题导航玻璃应半透明", (glass >>> 24) <= 0x99);
-        assertEquals(0x59FFFFFF, stroke);
-        // 深色主题同步更通透：约 60% 深灰 + 30% 白亮边
+        assertEquals(0x99FFFFFF, stroke);
+        // 深色主题同步：约 60% 深灰 + 40% 白亮边
         Context dark = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
         assertEquals(0x991A212D, ThemeKit.attrColor(dark, R.attr.jx_glass));
-        assertEquals(0x4DFFFFFF, ThemeKit.attrColor(dark, R.attr.jx_glass_stroke));
+        assertEquals(0x66FFFFFF, ThemeKit.attrColor(dark, R.attr.jx_glass_stroke));
     }
 
     @Test
