@@ -425,27 +425,16 @@ public class MainActivity extends BaseActivity {
             boolean ok = navBackdrop.enable(root, content, 0);
             navBackdrop.setVisibility(ok ? View.VISIBLE : View.GONE);
         }
-        if (navIndicator instanceof NavGlassBackdropView) {
-            NavGlassBackdropView cap = (NavGlassBackdropView) navIndicator;
-            // 选中胶囊：更清透的冷灰蓝玻璃泡（浅色 20% 灰蓝 / 深色 40% 蓝灰），
-            // 内部加斜向镜面辉光（sheen）与强边缘折射/色散/亮边，自身就像一块凸起的液态玻璃
-            cap.configure(11f, 15f, 14f, 0.7f, 2.1f, dark ? 1.35f : 1.5f,
-                    dark ? 0x66324766 : 0x33596982);
-            cap.setSheen(dark ? 0.34f : 0.46f);
-            cap.enable(root, content, R.drawable.bg_nav_indicator);
-        }
+        // 选中滑块只是主题色淡胶囊（bg_nav_indicator），不再采样背景做玻璃泡；玻璃感交给整块底栏
         // 页面滚动时实时重采样玻璃下的内容
         content.getViewTreeObserver().addOnScrollChangedListener(this::invalidateLiquidGlass);
         invalidateLiquidGlass();
     }
 
-    /** 内容动了（滚动/切页/切页淡入）就让两块玻璃重新采样 */
+    /** 内容动了（滚动/切页/切页淡入）就让底栏玻璃重新采样 */
     private void invalidateLiquidGlass() {
         if (navBackdrop != null && navBackdrop.getVisibility() == View.VISIBLE) {
             navBackdrop.invalidate();
-        }
-        if (navIndicator != null) {
-            navIndicator.invalidate();
         }
     }
 
@@ -490,14 +479,8 @@ public class MainActivity extends BaseActivity {
         if (w <= 0 || count <= 0) {
             return;
         }
-        // 选中胶囊像参考样式那样裹住整个页签（图标 + 文字）：宽度 = 每格宽 - 两侧各 5dp，高 44dp
-        int iw = Math.max(dp(40), w / count - dp(10));
-        ViewGroup.LayoutParams lp = navIndicator.getLayoutParams();
-        if (lp.width != iw || lp.height != dp(44)) {
-            lp.width = iw;
-            lp.height = dp(44);
-            navIndicator.setLayoutParams(lp);
-        }
+        // 小号主题色胶囊滑块：固定 48×30dp，居中落在选中图标背后
+        int iw = navIndicator.getWidth() > 0 ? navIndicator.getWidth() : dp(48);
         float target = w * (index + 0.5f) / count - iw / 2f;
         cancelNavSprings();
         if (!animate) {
@@ -515,8 +498,8 @@ public class MainActivity extends BaseActivity {
         navSlideSpring.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS);
         navSlideSpring.start();
         // 果冻形变第一波：起步时横向拉长、纵向压扁，低阻尼弹簧带回弹地弹回原形
-        navIndicator.setScaleX(1.2f);
-        navIndicator.setScaleY(0.86f);
+        navIndicator.setScaleX(1.42f);
+        navIndicator.setScaleY(0.74f);
         navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
         navJellyX.setSpring(new SpringForce(1f)
                 .setStiffness(300f)
@@ -546,8 +529,8 @@ public class MainActivity extends BaseActivity {
             navJellyY.cancel();
             navJellyY = null;
         }
-        navIndicator.setScaleX(1.09f);
-        navIndicator.setScaleY(0.93f);
+        navIndicator.setScaleX(1.18f);
+        navIndicator.setScaleY(0.88f);
         navJellyX = new SpringAnimation(navIndicator, DynamicAnimation.SCALE_X, 1f);
         navJellyX.setSpring(new SpringForce(1f)
                 .setStiffness(420f)

@@ -199,9 +199,9 @@ public class ThemeNotifyTest {
         Context dark = new ContextThemeWrapper(app, R.style.Theme_JiangXiaoKe_Dark);
         assertEquals(0xB81A212D, ThemeKit.attrColor(dark, R.attr.jx_glass));
         assertEquals(0x80FFFFFF, ThemeKit.attrColor(dark, R.attr.jx_glass_stroke));
-        // 选中胶囊是清透玻璃泡：底色只留 8% 中性色（深色 13% 白），质感来自自身高光与亮白边
-        assertEquals(0x140F172A, ThemeKit.attrColor(blue, R.attr.jx_nav_indicator));
-        assertEquals(0x21FFFFFF, ThemeKit.attrColor(dark, R.attr.jx_nav_indicator));
+        // 选中滑块是主题色淡胶囊（17% 主题色），不再做包裹图标文字的玻璃泡
+        assertEquals(0x2B2757C4, ThemeKit.attrColor(blue, R.attr.jx_nav_indicator));
+        assertEquals(0x2B8FB0FF, ThemeKit.attrColor(dark, R.attr.jx_nav_indicator));
     }
 
     @Test

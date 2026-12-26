@@ -76,7 +76,7 @@
         <item name="jx_glass">#C7FFFFFF</item>
         <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FF2757C4</item>
-        <item name="jx_nav_indicator">#140F172A</item>
+        <item name="jx_nav_indicator">#2B2757C4</item>
     </style>
 
     <!-- 森野绿（Theme.JiangXiaoKe.Forest） -->
@@ -154,7 +154,7 @@
         <item name="jx_glass">#C7FFFFFF</item>
         <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FF1F8A62</item>
-        <item name="jx_nav_indicator">#140F172A</item>
+        <item name="jx_nav_indicator">#2B1F8A62</item>
     </style>
 
     <!-- 落日橙（Theme.JiangXiaoKe.Sunset） -->
@@ -232,7 +232,7 @@
         <item name="jx_glass">#C7FFFFFF</item>
         <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FFD4612A</item>
-        <item name="jx_nav_indicator">#140F172A</item>
+        <item name="jx_nav_indicator">#2BD4612A</item>
     </style>
 
     <!-- 樱花粉（Theme.JiangXiaoKe.Sakura） -->
@@ -310,7 +310,7 @@
         <item name="jx_glass">#C7FFFFFF</item>
         <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FFC64A7B</item>
-        <item name="jx_nav_indicator">#140F172A</item>
+        <item name="jx_nav_indicator">#2BC64A7B</item>
     </style>
 
     <!-- 深海青（Theme.JiangXiaoKe.Teal） -->
@@ -388,7 +388,7 @@
         <item name="jx_glass">#C7FFFFFF</item>
         <item name="jx_glass_stroke">#CCFFFFFF</item>
         <item name="jx_nav_active">#FF0E7A84</item>
-        <item name="jx_nav_indicator">#140F172A</item>
+        <item name="jx_nav_indicator">#2B0E7A84</item>
     </style>
 
     <!-- 曜石黑（Theme.JiangXiaoKe.Dark） -->
@@ -466,7 +466,7 @@
         <item name="jx_glass">#B81A212D</item>
         <item name="jx_glass_stroke">#80FFFFFF</item>
         <item name="jx_nav_active">#FF8FB0FF</item>
-        <item name="jx_nav_indicator">#21FFFFFF</item>
+        <item name="jx_nav_indicator">#2B8FB0FF</item>
     </style>
 
     <style name="Theme.JiangXiaoKe.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
