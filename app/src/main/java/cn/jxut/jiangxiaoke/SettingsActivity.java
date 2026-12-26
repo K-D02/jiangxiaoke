@@ -50,7 +50,6 @@ public class SettingsActivity extends BaseActivity {
     private SwitchMaterial switchInfo;
     private SwitchMaterial switchSeat;
     private SwitchMaterial switchIsland;
-    private TextView seasonValue;
     private LinearLayout seatList;
 
     /** 刷新开关状态时抑制监听，避免 setChecked 反过来写偏好、重排闹钟 */
@@ -79,12 +78,10 @@ public class SettingsActivity extends BaseActivity {
         switchInfo = findViewById(R.id.switchInfo);
         switchSeat = findViewById(R.id.switchSeat);
         switchIsland = findViewById(R.id.switchIsland);
-        seasonValue = findViewById(R.id.seasonValue);
         seatList = findViewById(R.id.seatList);
 
         ((ImageButton) findViewById(R.id.settingsBack)).setOnClickListener(v -> finish());
         findViewById(R.id.rowNotifyPerm).setOnClickListener(v -> requestOrOpenNotifySettings());
-        findViewById(R.id.rowSeason).setOnClickListener(v -> pickSeason());
         findViewById(R.id.btnTestNotify).setOnClickListener(v -> sendTest());
         findViewById(R.id.btnAddSeat).setOnClickListener(v -> pickSeatTime());
 
@@ -281,24 +278,6 @@ public class SettingsActivity extends BaseActivity {
                 ? "已发送测试通知，顶部会滑出灵动岛" : "已发送测试通知");
     }
 
-    private void pickSeason() {
-        final String[] items = {"夏季作息（下午 14:30 开始）", "冬季作息（下午 14:00 开始）"};
-        int cur = NotifyPrefs.isWinter(this) ? 1 : 0;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(ClassTime.hasFetched() ? "内置兜底作息（已按教务抓取时间提醒）" : "上课作息")
-                .setSingleChoiceItems(items, cur, (d, which) -> {
-                    NotifyPrefs.setWinter(this, which == 1);
-                    NotifyScheduler.rescheduleAll(this);
-                    refresh();
-                    toast(ClassTime.hasFetched()
-                            ? "当前已按教务抓取时间提醒，重同步课表后仍以教务时间为准"
-                            : "已切换作息");
-                    d.dismiss();
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
     // ==================== 图书馆座位 ====================
 
     private void pickSeatTime() {
@@ -449,16 +428,6 @@ public class SettingsActivity extends BaseActivity {
         switchIsland.setChecked(NotifyPrefs.isIslandEnabled(this));
         suppress = false;
 
-        boolean fetched = ClassTime.hasFetched();
-        seasonValue.setText(fetched ? "已按教务"
-                : (NotifyPrefs.isWinter(this) ? "冬季 14:00" : "夏季 14:30"));
-        TextView seasonSub = findViewById(R.id.seasonSub);
-        if (seasonSub != null) {
-            String summary = ClassTime.fetchedSummary();
-            seasonSub.setText(fetched && !summary.isEmpty()
-                    ? "已按教务课表抓取时间提醒：" + summary + "（点此改内置兜底作息）"
-                    : "决定下午课程的课前提醒时间：夏季 14:30 起，冬季 14:00 起");
-        }
         bindSeatList();
     }
 

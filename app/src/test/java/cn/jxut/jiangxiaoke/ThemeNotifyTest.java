@@ -50,7 +50,6 @@ public class ThemeNotifyTest {
         Store.putBool(NotifyPrefs.KEY_INFO, true);
         Store.putBool(NotifyPrefs.KEY_SEAT, true);
         Store.putBool(NotifyPrefs.KEY_ISLAND, false);
-        Store.putBool(NotifyPrefs.KEY_WINTER, false);
         Store.put("notify_class_done", "");
         Store.put("seat_reminders", "");
         ClassTime.clearFetched();
@@ -117,23 +116,20 @@ public class ThemeNotifyTest {
     // ==================== 作息时刻 ====================
 
     @Test
-    public void classTimesSummerAndWinter() {
-        assertEquals("08:00", ClassTime.startText(1, false));
-        assertEquals("08:00", ClassTime.startText(1, true));
-        assertEquals("09:50", ClassTime.rangeText(1, 2, false).substring(6));
-        assertEquals("08:00-09:50", ClassTime.rangeText(1, 2, false));
-        // 下午第一节：夏季 14:30，冬季 14:00
-        assertEquals("14:30", ClassTime.startText(5, false));
-        assertEquals("14:00", ClassTime.startText(5, true));
-        assertEquals("17:25", ClassTime.startText(8, false));
-        assertEquals("16:55", ClassTime.startText(8, true));
-        // 晚自习 19:30 开始，9-10 节 21:00 结束
-        assertEquals("19:30", ClassTime.startText(9, false));
-        assertEquals("21:00", ClassTime.fmt(ClassTime.endMinute(10, false)));
+    public void fallbackClassTimesWhenNothingFetched() {
+        assertFalse(ClassTime.hasFetched());
+        assertEquals("08:00", ClassTime.startText(1));
+        assertEquals("09:50", ClassTime.rangeText(1, 2).substring(6));
+        assertEquals("08:00-09:50", ClassTime.rangeText(1, 2));
+        // 内置兜底固定一套（下午 14:00 起，已移除夏/冬切换）
+        assertEquals("14:00", ClassTime.startText(5));
+        assertEquals("16:55", ClassTime.startText(8));
+        assertEquals("19:30", ClassTime.startText(9));
+        assertEquals("21:00", ClassTime.fmt(ClassTime.endMinute(10)));
         // 越界节次不抛异常
-        assertEquals("", ClassTime.startText(11, false));
-        assertEquals(-1, ClassTime.startMinute(0, false));
-        assertEquals(-1, ClassTime.startMinute(11, true));
+        assertEquals("", ClassTime.startText(11));
+        assertEquals(-1, ClassTime.startMinute(0));
+        assertEquals(-1, ClassTime.startMinute(11));
     }
 
     @Test
@@ -148,21 +144,19 @@ public class ThemeNotifyTest {
         ClassTime.saveFetched(pt);
         assertTrue(ClassTime.hasFetched());
         // 教务真实时间优先，夏/冬参数不再影响
-        assertEquals("08:20", ClassTime.startText(1, false));
-        assertEquals("08:20", ClassTime.startText(1, true));
-        assertEquals("08:20-09:50", ClassTime.rangeText(1, 2, false));
-        assertEquals("14:00", ClassTime.startText(5, false));
-        assertEquals("15:30", ClassTime.fmt(ClassTime.endMinute(6, true)));
-        assertEquals("19:00", ClassTime.startText(9, false));
-        assertEquals("20:30", ClassTime.fmt(ClassTime.endMinute(10, false)));
-        assertEquals("12:20", ClassTime.startText(11, false));
+        assertEquals("08:20", ClassTime.startText(1));
+        assertEquals("08:20-09:50", ClassTime.rangeText(1, 2));
+        assertEquals("14:00", ClassTime.startText(5));
+        assertEquals("15:30", ClassTime.fmt(ClassTime.endMinute(6)));
+        assertEquals("19:00", ClassTime.startText(9));
+        assertEquals("20:30", ClassTime.fmt(ClassTime.endMinute(10)));
+        assertEquals("12:20", ClassTime.startText(11));
         assertTrue(ClassTime.fetchedSummary().startsWith("08:20 / 10:10 / 14:00 / 15:50 / 19:00"));
-        // 清除后回到内置夏季/冬季作息
+        // 清除后回到固定内置兜底作息
         ClassTime.clearFetched();
         assertFalse(ClassTime.hasFetched());
-        assertEquals("08:00", ClassTime.startText(1, false));
-        assertEquals("14:30", ClassTime.startText(5, false));
-        assertEquals("14:00", ClassTime.startText(5, true));
+        assertEquals("08:00", ClassTime.startText(1));
+        assertEquals("14:00", ClassTime.startText(5));
     }
 
     @Test
@@ -175,13 +169,12 @@ public class ThemeNotifyTest {
             Calendar mon = at(2026, 12, 21, 0, 0);
             List<Course> courses = Arrays.asList(course("高等数学", 1, 1, 2, "1-16"));
             long now = at(2026, 12, 21, 7, 0).getTimeInMillis();
-            NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(
-                    now, false, 30, courses, mon.getTimeInMillis(), 16, null, false);
+            NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(now, 30, courses, mon.getTimeInMillis(), 16, null, false);
             assertNotNull(tr);
             // 抓到的是 08:20 开始 → 07:50 提醒，而不是内置 08:00 的 07:30
             assertEquals(at(2026, 12, 21, 7, 50).getTimeInMillis(), tr.at);
             assertEquals(at(2026, 12, 21, 8, 20).getTimeInMillis(), tr.startAt);
-            assertEquals("08:20-09:50", ClassTime.rangeText(tr.course.start, tr.course.end, false));
+            assertEquals("08:20-09:50", ClassTime.rangeText(tr.course.start, tr.course.end));
         } finally {
             ClassTime.clearFetched();
         }
@@ -228,8 +221,7 @@ public class ThemeNotifyTest {
 
         // 当天 07:00：距 08:00 还有 60 分钟，触发点 07:30 还没到
         long now = at(2026, 12, 21, 7, 0).getTimeInMillis();
-        NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(
-                now, false, 30, courses, term, 16, null, false);
+        NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(now, 30, courses, term, 16, null, false);
         assertNotNull(tr);
         assertEquals(at(2026, 12, 21, 7, 30).getTimeInMillis(), tr.at);
         assertEquals(at(2026, 12, 21, 8, 0).getTimeInMillis(), tr.startAt);
@@ -238,17 +230,16 @@ public class ThemeNotifyTest {
 
         // 07:31：今天的已过，滚到下周同一时刻
         long late = at(2026, 12, 21, 7, 31).getTimeInMillis();
-        NotifyScheduler.ClassTrigger next = NotifyScheduler.nextClassTrigger(
-                late, false, 30, courses, term, 16, null, false);
+        NotifyScheduler.ClassTrigger next = NotifyScheduler.nextClassTrigger(late, 30, courses, term, 16, null, false);
         assertNotNull(next);
         assertEquals(at(2026, 12, 28, 7, 30).getTimeInMillis(), next.at);
     }
 
     @Test
-    public void nextClassTriggerHonorsWeeksDoneAndWinter() {
+    public void nextClassTriggerHonorsWeeksDoneAndOrder() {
         Calendar mon = at(2026, 12, 21, 0, 0);
         long term = mon.getTimeInMillis();
-        // 第 2 周才有的课（第一周 U 盘落空） + 冬季下午课
+        // 第 2 周才有的课（第一周不出现） + 下午课（内置兜底 14:00 上课）
         List<Course> courses = new ArrayList<>();
         courses.add(course("每周一早课", 1, 1, 2, "1-16"));
         courses.add(course("第二周专题", 1, 1, 2, "2-16"));
@@ -257,34 +248,27 @@ public class ThemeNotifyTest {
 
         // 第一周：第二周专题不该出现；最近是早课 07:30
         NotifyScheduler.ClassTrigger first = NotifyScheduler.nextClassTrigger(
-                now, false, 30, courses, term, 16, null, false);
+                now, 30, courses, term, 16, null, false);
         assertNotNull(first);
         assertEquals("每周一早课", first.course.name);
 
-        // 把早课标记已提醒后：第一周的下午课（夏季 14:30 → 14:00 触发）
+        // 把早课标记已提醒后：第一周的下午课 14:00 上课 → 13:30 触发
         NotifyScheduler.ClassTrigger second = NotifyScheduler.nextClassTrigger(
-                now, false, 30, courses, term, 16,
+                now, 30, courses, term, 16,
                 new HashSet<>(Arrays.asList(first.doneKey)), false);
         assertNotNull(second);
         assertEquals("下午实验", second.course.name);
-        assertEquals(at(2026, 12, 21, 14, 0).getTimeInMillis(), second.at);
-
-        // 冬季 14:00 上课 → 13:30 触发
-        NotifyScheduler.ClassTrigger winter = NotifyScheduler.nextClassTrigger(
-                now, true, 30, courses, term, 16,
-                new HashSet<>(Arrays.asList(first.doneKey)), false);
-        assertNotNull(winter);
-        assertEquals(at(2026, 12, 21, 13, 30).getTimeInMillis(), winter.at);
+        assertEquals(at(2026, 12, 21, 13, 30).getTimeInMillis(), second.at);
 
         // ignoreWeeks=true：第一周也展示「第二周专题」，同刻按课程顺序仍取先出现的课
         NotifyScheduler.ClassTrigger ignore = NotifyScheduler.nextClassTrigger(
-                now, false, 30, courses, term, 16, null, true);
+                now, 30, courses, term, 16, null, true);
         assertNotNull(ignore);
         assertEquals(at(2026, 12, 21, 7, 30).getTimeInMillis(), ignore.at);
 
         // 超出学期周数：没有任何触发
         NotifyScheduler.ClassTrigger out = NotifyScheduler.nextClassTrigger(
-                now, false, 30, courses, term, 0, null, false);
+                now, 30, courses, term, 0, null, false);
         assertNull(out);
     }
 
@@ -295,8 +279,7 @@ public class ThemeNotifyTest {
         List<Course> courses = Arrays.asList(course("周一早课", 1, 1, 2, "1-16"));
         // 2026-12-27 周日 20:00：下周一的 07:30 在 8 天窗口内
         long sundayEvening = at(2026, 12, 27, 20, 0).getTimeInMillis();
-        NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(
-                sundayEvening, false, 30, courses, term, 16, null, false);
+        NotifyScheduler.ClassTrigger tr = NotifyScheduler.nextClassTrigger(sundayEvening, 30, courses, term, 16, null, false);
         assertNotNull(tr);
         assertEquals(at(2026, 12, 28, 7, 30).getTimeInMillis(), tr.at);
     }
@@ -333,7 +316,6 @@ public class ThemeNotifyTest {
         assertTrue(NotifyPrefs.isInfoEnabled(app));
         assertTrue(NotifyPrefs.isSeatEnabled(app));
         assertFalse(NotifyPrefs.isIslandEnabled(app));
-        assertFalse(NotifyPrefs.isWinter(app));
         assertEquals(30, NotifyPrefs.CLASS_LEAD_MINUTES);
         assertEquals(15, NotifyPrefs.SEAT_LEAD_MINUTES);
 
@@ -342,8 +324,6 @@ public class ThemeNotifyTest {
         assertTrue(NotifyPrefs.classDone().contains("k1"));
         assertTrue(NotifyPrefs.classDone().contains("k2"));
 
-        NotifyPrefs.setWinter(app, true);
-        assertTrue(NotifyPrefs.isWinter(app));
         NotifyPrefs.setIslandEnabled(app, true);
         assertTrue(NotifyPrefs.isIslandEnabled(app));
     }

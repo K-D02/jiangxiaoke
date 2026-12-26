@@ -57,6 +57,8 @@ public class MainActivity extends BaseActivity {
 
     private FrameLayout content;
     private BottomNavigationView nav;
+    /** 底部导航选中滑块（在玻璃底与图标之间滑动） */
+    private View navIndicator;
 
     private View homeView;
     private View scheduleView;
@@ -113,10 +115,13 @@ public class MainActivity extends BaseActivity {
 
         content = findViewById(R.id.content);
         nav = findViewById(R.id.nav);
+        navIndicator = findViewById(R.id.navIndicator);
         week = Timetable.currentWeek();
 
         nav.setOnItemSelectedListener(item -> {
             showTab(item.getItemId());
+            // 底栏选中滑块横滑到新页签
+            moveNavIndicator(navIndexOf(item.getItemId()), true);
             return true;
         });
         // 重建（换主题、切深色等）时回到原来的页签，不要每次都弹回首页
@@ -124,6 +129,13 @@ public class MainActivity extends BaseActivity {
                 ? savedInstanceState.getInt(STATE_TAB, R.id.tab_home) : R.id.tab_home;
         nav.setSelectedItemId(restoreTab);
         handleTabIntent(getIntent());
+        // 首次布局拿到宽度才能算出各页签中心：直接落位，不做入场滑动
+        nav.post(() -> moveNavIndicator(navIndexOf(nav.getSelectedItemId()), false));
+        nav.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {
+            if ((r - l) != (or - ol)) {
+                moveNavIndicator(navIndexOf(nav.getSelectedItemId()), false);
+            }
+        });
         // 通知/小组件入口：把悬浮导航下的留白与课表提醒调度一起接上
         NotifyScheduler.onAppOpen(this);
         // 后台续期闹钟：装一次就够，重复调用只是覆盖同一个 PendingIntent
@@ -367,6 +379,46 @@ public class MainActivity extends BaseActivity {
         }
         lastBackAt = now;
         toast("再按一次返回退出");
+    }
+
+    /** 底部导航页签序号（0 起）；找不到返回 0 */
+    private int navIndexOf(int itemId) {
+        if (nav == null) {
+            return 0;
+        }
+        for (int i = 0; i < nav.getMenu().size(); i++) {
+            if (nav.getMenu().getItem(i).getItemId() == itemId) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * 移动底栏选中滑块到目标页签中心。
+     * 首次布局/尺寸变化直接落位；左右切换页签时做短促缓停的横滑动画。
+     */
+    private void moveNavIndicator(int index, boolean animate) {
+        if (nav == null || navIndicator == null) {
+            return;
+        }
+        int w = nav.getWidth();
+        int count = nav.getMenu().size();
+        if (w <= 0 || count <= 0) {
+            return;
+        }
+        int iw = navIndicator.getWidth() > 0 ? navIndicator.getWidth() : dp(54);
+        float target = w * (index + 0.5f) / count - iw / 2f;
+        navIndicator.animate().cancel();
+        if (animate) {
+            navIndicator.animate()
+                    .translationX(target)
+                    .setDuration(260)
+                    .setInterpolator(new DecelerateInterpolator(1.8f))
+                    .start();
+        } else {
+            navIndicator.setTranslationX(target);
+        }
     }
 
     private void showTab(int id) {

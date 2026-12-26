@@ -7,30 +7,18 @@ import java.util.Locale;
  * 学校节次作息（用于课前提醒与今日课程文案）。
  *
  * 优先使用从正方教务课表页抓到的真实时间表（每行行首写着「第一二节 08:20-09:50」等），
- * 同步课表成功时保存到本机；还没抓到（或页面结构变化）时退回内置的夏/冬作息：
- * 上午四节 8:00 / 9:00 / 10:05 / 11:05 开始；
- * 下午分夏季与冬季两套（学校通知：夏季 14:30 起，冬季 14:00 起）；
- * 9-10 节是晚自习，19:30 开始，21:00 结束。
+ * 同步课表成功时保存到本机；还没抓到（或页面结构变化）时退回同一套内置兜底作息
+ * （上午 8:00 起、下午 14:00 起、晚自习 19:30-21:00），不再区分夏/冬两套。
  */
 public final class ClassTime {
 
-    /** 夏季作息下午第一节 14:30；冬季 14:00。上午与晚自习两套一致 */
-    private static final int[] START_SUMMER = {
-            0, 8 * 60, 9 * 60, 10 * 60 + 5, 11 * 60 + 5,
-            14 * 60 + 30, 15 * 60 + 30, 16 * 60 + 30, 17 * 60 + 25,
-            19 * 60 + 30, 20 * 60 + 20
-    };
-    private static final int[] START_WINTER = {
+    /** 内置兜底作息（下午 14:00 起）；正常情况优先用教务抓取到的真实时间 */
+    private static final int[] FALLBACK_START = {
             0, 8 * 60, 9 * 60, 10 * 60 + 5, 11 * 60 + 5,
             14 * 60, 15 * 60, 16 * 60, 16 * 60 + 55,
             19 * 60 + 30, 20 * 60 + 20
     };
-    private static final int[] END_SUMMER = {
-            0, 8 * 60 + 50, 9 * 60 + 50, 10 * 60 + 55, 11 * 60 + 50,
-            15 * 60 + 20, 16 * 60 + 20, 17 * 60 + 15, 18 * 60 + 10,
-            20 * 60 + 20, 21 * 60
-    };
-    private static final int[] END_WINTER = {
+    private static final int[] FALLBACK_END = {
             0, 8 * 60 + 50, 9 * 60 + 50, 10 * 60 + 55, 11 * 60 + 50,
             14 * 60 + 50, 15 * 60 + 50, 16 * 60 + 45, 17 * 60 + 40,
             20 * 60 + 20, 21 * 60
@@ -193,29 +181,27 @@ public final class ClassTime {
     }
 
     /** 第 period 节（1..20）的开始时刻（0 点起的分钟数）；越界返回 -1 */
-    public static int startMinute(int period, boolean winter) {
+    public static int startMinute(int period) {
         ensureFetchedLoaded();
         if (period >= 1 && period <= MAX_PERIOD && fetchedStart[period] > 0) {
             return fetchedStart[period];
         }
-        int[] table = winter ? START_WINTER : START_SUMMER;
-        if (period < 1 || period >= table.length) {
+        if (period < 1 || period >= FALLBACK_START.length) {
             return -1;
         }
-        return table[period];
+        return FALLBACK_START[period];
     }
 
     /** 第 period 节的结束时刻；越界返回 -1 */
-    public static int endMinute(int period, boolean winter) {
+    public static int endMinute(int period) {
         ensureFetchedLoaded();
         if (period >= 1 && period <= MAX_PERIOD && fetchedEnd[period] > 0) {
             return fetchedEnd[period];
         }
-        int[] table = winter ? END_WINTER : END_SUMMER;
-        if (period < 1 || period >= table.length) {
+        if (period < 1 || period >= FALLBACK_END.length) {
             return -1;
         }
-        return table[period];
+        return FALLBACK_END[period];
     }
 
     public static String fmt(int minute) {
@@ -225,14 +211,14 @@ public final class ClassTime {
         return String.format(Locale.CHINA, "%02d:%02d", minute / 60, minute % 60);
     }
 
-    public static String startText(int period, boolean winter) {
-        return fmt(startMinute(period, winter));
+    public static String startText(int period) {
+        return fmt(startMinute(period));
     }
 
     /** 「08:00-09:50」；起止有非法值时尽量给一个合理结果 */
-    public static String rangeText(int start, int end, boolean winter) {
-        int s = startMinute(start, winter);
-        int e = endMinute(Math.max(end, start), winter);
+    public static String rangeText(int start, int end) {
+        int s = startMinute(start);
+        int e = endMinute(Math.max(end, start));
         if (s < 0) {
             return "";
         }
@@ -243,8 +229,8 @@ public final class ClassTime {
     }
 
     /** 某天（day 的零点日历）第 period 节的开始时刻毫秒值；非法返回 -1 */
-    public static long startAtMillis(Calendar day, int period, boolean winter) {
-        int m = startMinute(period, winter);
+    public static long startAtMillis(Calendar day, int period) {
+        int m = startMinute(period);
         if (m < 0 || day == null) {
             return -1;
         }

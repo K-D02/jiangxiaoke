@@ -336,61 +336,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 作息时间：影响下午课程的提醒时刻 -->
-            <LinearLayout
-                android:id="@+id/rowSeason"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_card_s"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="上课作息"
-                        android:textColor="?attr/jx_text_primary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/seasonSub"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="决定下午课程的课前提醒时间：夏季 14:30 起，冬季 14:00 起"
-                        android:textColor="?attr/jx_text_hint"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/seasonValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="夏季 14:30"
-                    android:textColor="?attr/jx_brand"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="4dp"
-                    android:contentDescription="切换作息"
-                    android:src="@drawable/ic_arrow_right"
-                    android:tint="?attr/jx_text_hint" />
-            </LinearLayout>
-
             <!-- 灵动岛悬浮提醒 -->
             <LinearLayout
                 android:layout_width="match_parent"

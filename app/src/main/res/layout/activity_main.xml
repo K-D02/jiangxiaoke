@@ -14,9 +14,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- 底部导航：悬浮圆角玻璃胶囊，左右留边、离底有间距 -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/nav"
+    <!-- 底部导航：悬浮圆角玻璃胶囊，左右留边、离底有间距。
+         玻璃底放在容器上，选中滑块放在玻璃与图标之间，切换页签时横向滑动 -->
+    <FrameLayout
+        android:id="@+id/navDock"
         android:layout_width="match_parent"
         android:layout_height="66dp"
         android:layout_gravity="bottom"
@@ -26,14 +27,31 @@
         android:background="@drawable/bg_nav_glass"
         android:clipToOutline="true"
         android:elevation="12dp"
-        android:outlineProvider="background"
-        app:itemActiveIndicatorStyle="@style/Widget.Jx.NavIndicator"
-        app:itemIconSize="23dp"
-        app:itemIconTint="@color/nav_item"
-        app:itemPaddingBottom="8dp"
-        app:itemPaddingTop="8dp"
-        app:itemRippleColor="@null"
-        app:itemTextColor="@color/nav_item"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/main_nav" />
+        android:outlineProvider="background">
+
+        <View
+            android:id="@+id/navIndicator"
+            android:layout_width="54dp"
+            android:layout_height="32dp"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_nav_indicator"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/nav"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            app:itemActiveIndicatorStyle="@style/Widget.Jx.NavIndicator"
+            app:itemIconSize="23dp"
+            app:itemIconTint="@color/nav_item"
+            app:itemPaddingBottom="8dp"
+            app:itemPaddingTop="8dp"
+            app:itemRippleColor="@null"
+            app:itemTextColor="@color/nav_item"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/main_nav" />
+    </FrameLayout>
 </FrameLayout>

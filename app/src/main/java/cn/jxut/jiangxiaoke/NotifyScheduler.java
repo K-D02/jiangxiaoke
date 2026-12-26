@@ -81,7 +81,6 @@ public final class NotifyScheduler {
      * 找最近一条待触发的课前提醒（纯函数，便于单测）。
      *
      * @param now               当前毫秒
-     * @param winter            冬季作息（下午 14:00 起）
      * @param leadMinutes       提前分钟数，固定 30
      * @param courses           全部课程
      * @param termMondayMidnight 第一周周一零点
@@ -89,7 +88,7 @@ public final class NotifyScheduler {
      * @param doneKeys          已提醒过的 key（triggerAt|course.key）
      * @param ignoreWeeks       与课表页一致：开启后不按周次过滤
      */
-    public static ClassTrigger nextClassTrigger(long now, boolean winter, int leadMinutes,
+    public static ClassTrigger nextClassTrigger(long now, int leadMinutes,
                                                 List<Course> courses, long termMondayMidnight,
                                                 int totalWeeks, Set<String> doneKeys,
                                                 boolean ignoreWeeks) {
@@ -118,7 +117,7 @@ public final class NotifyScheduler {
                 if (!ignoreWeeks && !c.activeIn(week)) {
                     continue;
                 }
-                long startAt = ClassTime.startAtMillis(cur, c.start, winter);
+                long startAt = ClassTime.startAtMillis(cur, c.start);
                 if (startAt < 0) {
                     continue;
                 }
@@ -156,10 +155,9 @@ public final class NotifyScheduler {
         }
         try {
             long now = System.currentTimeMillis();
-            boolean winter = NotifyPrefs.isWinter(app);
             boolean ignoreWeeks = Store.getBool("ignore_weeks", false);
             Calendar term = Timetable.mondayOf(Calendar.getInstance());
-            ClassTrigger tr = nextClassTrigger(now, winter, NotifyPrefs.CLASS_LEAD_MINUTES,
+            ClassTrigger tr = nextClassTrigger(now, NotifyPrefs.CLASS_LEAD_MINUTES,
                     Timetable.load(), term.getTimeInMillis(), Timetable.totalWeeks(),
                     NotifyPrefs.classDone(), ignoreWeeks);
             if (tr == null) {
@@ -174,7 +172,7 @@ public final class NotifyScheduler {
                     .putExtra(EXTRA_NAME, tr.course.name)
                     .putExtra(EXTRA_ROOM, tr.course.room)
                     .putExtra(EXTRA_TEACHER, tr.course.teacher)
-                    .putExtra(EXTRA_TIME_TEXT, ClassTime.rangeText(tr.course.start, tr.course.end, winter));
+                    .putExtra(EXTRA_TIME_TEXT, ClassTime.rangeText(tr.course.start, tr.course.end));
             setAlarm(app, REQ_CLASS, tr.at, i);
         } catch (Exception e) {
             Log.w(TAG, "scheduleClass failed: " + e);

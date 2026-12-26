@@ -492,10 +492,11 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- 内置指示器设为透明：选中滑块改由 activity_main 的 navIndicator 自绘并做平移动画 -->
     <style name="Widget.Jx.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:width">54dp</item>
-        <item name="android:height">32dp</item>
-        <item name="android:color">?attr/jx_nav_indicator</item>
+        <item name="android:width">0dp</item>
+        <item name="android:height">0dp</item>
+        <item name="android:color">@android:color/transparent</item>
         <item name="shapeAppearanceOverlay">@style/Shape.Jx.NavPill</item>
     </style>
 

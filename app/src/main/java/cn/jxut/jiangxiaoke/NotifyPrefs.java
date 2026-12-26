@@ -15,7 +15,6 @@ public final class NotifyPrefs {
     public static final String KEY_INFO = "notify_info";
     public static final String KEY_SEAT = "notify_seat";
     public static final String KEY_ISLAND = "notify_island";
-    public static final String KEY_WINTER = "notify_winter";
     private static final String KEY_CLASS_DONE = "notify_class_done";
 
     /** 课程提前提醒的分钟数：需求固定为课前 30 分钟 */
@@ -82,17 +81,6 @@ public final class NotifyPrefs {
     public static void setIslandEnabled(Context ctx, boolean on) {
         init(ctx);
         Store.putBool(KEY_ISLAND, on);
-    }
-
-    /** false=夏季作息（14:30 下午第一节），true=冬季作息（14:00） */
-    public static boolean isWinter(Context ctx) {
-        init(ctx);
-        return Store.getBool(KEY_WINTER, false);
-    }
-
-    public static void setWinter(Context ctx, boolean winter) {
-        init(ctx);
-        Store.putBool(KEY_WINTER, winter);
     }
 
     // ---- 已提醒过的课程触发点：避免在课点附近反复改设置/重排时重复弹同一节课 ----

@@ -68,12 +68,11 @@ public class NotifyReceiver extends BroadcastReceiver {
         long startDay = NotifyScheduler.startOfDay(cal.getTimeInMillis());
         Calendar day = Calendar.getInstance();
         day.setTimeInMillis(startDay);
-        boolean winter = NotifyPrefs.isWinter(app);
         for (Course c : Timetable.ofDay(dow, week)) {
             if (!name.equals(c.name)) {
                 continue;
             }
-            long courseStart = ClassTime.startAtMillis(day, c.start, winter);
+            long courseStart = ClassTime.startAtMillis(day, c.start);
             if (startAt <= 0 || Math.abs(courseStart - startAt) < 60_000L) {
                 return true;
             }
@@ -98,12 +97,11 @@ public class NotifyReceiver extends BroadcastReceiver {
         if (list.isEmpty()) {
             return;
         }
-        boolean winter = NotifyPrefs.isWinter(app);
         String title = "今日课程 · 周" + Course.dayName(dow) + " · " + list.size() + " 门";
         List<String> lines = new ArrayList<>();
         for (Course c : list) {
             StringBuilder sb = new StringBuilder();
-            String range = ClassTime.rangeText(c.start, c.end, winter);
+            String range = ClassTime.rangeText(c.start, c.end);
             if (!range.isEmpty()) {
                 sb.append(range).append("  ");
             }
